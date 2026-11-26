@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'doctorcar-pwa-';
-const CACHE_NAME = CACHE_PREFIX + 'v3.10.13' + '@' + self.registration.scope;
+const CACHE_NAME = CACHE_PREFIX + 'v3.10.14' + '@' + self.registration.scope;
 const ASSETS = ["./index.html", "./StrokeNotify_v1.0.html", "./related-apps.js", "./manifest.json", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener('install', event => {
