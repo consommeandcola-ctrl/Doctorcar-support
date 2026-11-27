@@ -40,7 +40,7 @@
 <meta name="theme-color" content="#2563eb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>ドクターカー活動記録 v3.10.15 (2026/11/26) - タブ版</title>
+<title>ドクターカー活動記録 v3.10.17 (2026/11/27) - タブ版</title>
 <style>
 :root{
   --ink:#111827;--muted:#6b7280;--bg:#f2f2f7;--card:#fff;
@@ -696,7 +696,7 @@ main {
 <body>
 <header>
   <h1>🚗 ドクターカー</h1>
-  <div class="version">v3.10.15 (2026/11/26)</div>
+  <div class="version">v3.10.17 (2026/11/27)</div>
 </header>
 <div class="record-safety"><button type="button" id="recordSaveStatus" onclick="openRecordStoragePanel()" aria-live="polite">保存・復元</button></div>
 <dialog id="recordStoragePanel" style="max-width:90vw;width:480px;border:1px solid #cbd5e1;border-radius:12px;padding:18px">
@@ -2334,7 +2334,7 @@ function validateCpaEvent(e) {
   for(const field of ['awareDay','observationDay','instructionDay','confirmationDay']) {
     if(e[field] !== undefined && ![-1,0,1].includes(e[field])) fail();
   }
-  for(const field of ['adoptEstimate','showReference','arrestTimeFromPulseObservation']) if(!optional(e[field],v=>typeof v === 'boolean')) fail();
+  for(const field of ['adoptEstimate','showReference','arrestTimeFromPulseObservation','cprSameAsArrest']) if(!optional(e[field],v=>typeof v === 'boolean')) fail();
   const people = ['','家族','居合わせた人','救急隊','医療者','その他','不詳'];
   for(const field of ['source','compressor']) if(!optional(e[field],v=>people.includes(v))) fail();
   if(!optional(e.situation,v=>['','collapse','found','pulse','unknown'].includes(v))) fail();
@@ -3408,6 +3408,7 @@ window.addCpaEvent = () => {
     memo: ''
   };
   
+  if(state.cardr.cpaEvents.length) newEvent.cprSameAsArrest = true;
   state.cardr.cpaEvents.push(newEvent);
   renderCpaEvents();
   updateState();
@@ -3518,7 +3519,7 @@ function cpaFlowTimeInput(event, idx, field, dayField, label, previousDay = fals
   const handoffAttr = field === 'handoffTime' ? `data-testid="cpa-handoff-time-${idx}"` : '';
   return `<label for="${id}">${label}</label>
     <div class="time-row cpa-time-row">
-      ${cpaDaySelect(event,idx,dayField,label,previousDay)}
+      ${dayField ? cpaDaySelect(event,idx,dayField,label,previousDay) : ''}
       <input type="time" id="${id}" data-cpa-flow-time ${handoffAttr} value="${cpaTimeInputValue(event[field])}" onchange="updateCpaEventField(${idx}, '${field}', this.value)">
       <button type="button" class="time-btn" onclick="setCpaEventNow(${idx}, '${field}')">Now</button>
     </div>`;
@@ -3580,8 +3581,12 @@ function renderCpaEvents() {
         
         <div style="margin-top:12px">
           ${isFirst ? cpaInitialTimeline(event) : ''}
+          ${isFirst ? '' : `<label class="cpa-choice"><input type="checkbox" id="cpa_sameRestart_${idx}"
+            ${event.cprSameAsArrest === true ? 'checked' : ''} onchange="updateCpaEventField(${idx}, 'cprSameAsArrest', this.checked)">
+            再心停止時刻を胸骨圧迫再開時刻にも使う</label>`}
           ${cpaFlowTimeInput(event, idx, 'cprStart', 'cprDay', isFirst ? '胸骨圧迫開始時刻' : '胸骨圧迫再開時刻')}
           <small>日付はこの心停止イベントの発生日を基準に選択してください。</small>
+          ${isFirst ? cpaFlowTimeInput(event, idx, 'ivTime', null, '末梢確保時刻') : ''}
         </div>
         <h3 style="margin-top:12px">波形変化</h3>
         <div id="rhythm_changes_${idx}"></div>
@@ -3697,6 +3702,17 @@ function updateCpaEventField(idx, field, value, directTimeEntry = false) {
   }
   if(idx === 0 && field === 'arrestTime' && value) delete event.adoptEstimate;
   event[field] = value;
+  if(idx > 0) {
+    if(field === 'cprSameAsArrest' || (field === 'arrestTime' && event.cprSameAsArrest === true)) {
+      event.cprStart = event.cprSameAsArrest ? event.arrestTime : '';
+      event.cprDay = 0;
+      document.getElementById('cpa_cprStart_' + idx).value = cpaTimeInputValue(event.cprStart);
+      document.getElementById('cpa_cprDay_' + idx).value = '0';
+    } else if(field === 'cprStart' || field === 'cprDay') {
+      event.cprSameAsArrest = false;
+      document.getElementById('cpa_sameRestart_' + idx).checked = false;
+    }
+  }
   const pending = Object.hasOwn(event.pendingCpa || {}, field);
   if(pending) delete event.pendingCpa[field];
   if(field === 'handoffTime' && !value) delete event.handoffDay;
