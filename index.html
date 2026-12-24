@@ -40,7 +40,7 @@
 <meta name="theme-color" content="#2563eb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>ドクターカー活動記録 v3.10.17 (2026/11/27) - タブ版</title>
+<title>ドクターカー活動記録 v3.10.18 (2026/12/24) - タブ版</title>
 <style>
 :root{
   --ink:#111827;--muted:#6b7280;--bg:#f2f2f7;--card:#fff;
@@ -691,12 +691,46 @@ main {
 .referral-review-footer button{width:auto;min-height:44px;flex:1;padding:10px 8px;font-size:14px}
 .referral-review-footer #referralReviewContinue{flex:2;background:#1769c2;color:white}
 
+.patient-stamp{container-type:inline-size;margin:16px 0;min-width:0;font-variant-numeric:tabular-nums}
+.patient-stamp .stamp-head{display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;margin-bottom:6px}
+.patient-stamp .stamp-head label{margin:0 auto 0 0;color:var(--ink);font-size:15px;font-weight:600}
+.patient-stamp output{font-size:13px;color:#1459a8;font-weight:600;line-height:1.5}
+.patient-stamp output.empty{font-weight:400;color:var(--muted)}
+.patient-stamp .stamp-days,.patient-stamp .stamp-clock{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.patient-stamp .stamp-clock{margin-top:7px;grid-template-columns:minmax(0,1fr) 46px auto auto}
+.patient-stamp button,.patient-stamp .stamp-calendar{
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+  min-width:0;min-height:44px;margin:0;padding:5px 3px;background:var(--card);color:var(--ink);
+  border:1px solid var(--line);border-radius:10px;cursor:pointer;white-space:nowrap;
+  font-family:inherit;font-size:14px;font-weight:500;line-height:1.3
+}
+.patient-stamp .stamp-clock button{padding:6px 9px}
+.patient-stamp small{font-size:12px;color:#526479}
+.patient-stamp .stamp-calendar{position:relative;font-size:13px}
+.patient-stamp .stamp-calendar input{position:absolute;inset:0;width:100%;min-width:0;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.patient-stamp .stamp-calendar input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.patient-stamp .stamp-calendar:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.patient-stamp .stamp-clock input{display:block;min-width:0;width:100%;padding:6px;min-height:44px;font-size:16px;color:var(--ink);text-align:center;white-space:nowrap}
+.patient-stamp .stamp-now{color:#1459a8;background:#eaf3ff;border-color:transparent}
+.patient-stamp button[aria-pressed="true"],.patient-stamp .stamp-calendar.selected{background:#1762ba;color:#fff;border-color:#1762ba;font-weight:600}
+.patient-stamp [aria-pressed="true"] small{color:inherit}
+.patient-stamp :disabled{opacity:.5;cursor:default}
+.patient-stamp .stamp-warning{font-size:13px;color:#b42318;margin-top:5px}
+@container (max-width:315px){
+  .patient-stamp .stamp-clock{grid-template-columns:minmax(0,1fr) 44px auto auto;gap:4px}
+  .patient-stamp .stamp-clock button{font-size:13px;padding:5px}
+  .patient-stamp .stamp-clock input{padding:4px 1px}
+  .patient-stamp .stamp-calendar{font-size:12px}
+}
+@container (max-width:285px){
+  .patient-stamp .stamp-clock{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>🚗 ドクターカー</h1>
-  <div class="version">v3.10.17 (2026/11/27)</div>
+  <div class="version">v3.10.18 (2026/12/24)</div>
 </header>
 <div class="record-safety"><button type="button" id="recordSaveStatus" onclick="openRecordStoragePanel()" aria-live="polite">保存・復元</button></div>
 <dialog id="recordStoragePanel" style="max-width:90vw;width:480px;border:1px solid #cbd5e1;border-radius:12px;padding:18px">
@@ -755,15 +789,49 @@ main {
       <label>アレルギー</label>
       <div class="chips" id="patient_allergy_chips"></div>
       <textarea id="patient_allergy" placeholder="アレルギーを記載" style="min-height:60px"></textarea>
-      <label>最終健常</label>
-      <div class="time-row">
-        <input type="time" id="last_well_time">
-        <button class="time-btn" onclick="setNow('last_well_time')">Now</button>
+      <div class="patient-stamp" data-stamp="lastWell" role="group" aria-label="最終健常">
+        <div class="stamp-head">
+          <label for="last_well_time">最終健常</label>
+          <output class="empty" aria-live="polite">未入力</output>
+        </div>
+        <div class="stamp-days" role="group" aria-label="最終健常の日付">
+          <button type="button" data-days="0" aria-pressed="false">今日<small></small></button>
+          <button type="button" data-days="1" aria-pressed="false">昨日<small></small></button>
+          <button type="button" data-days="2" aria-pressed="false">一昨日<small></small></button>
+          <label class="stamp-calendar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 15h2m4 0h2"/></svg>
+            日付指定<input type="date" id="last_well_date" aria-label="最終健常の日付を指定">
+          </label>
+        </div>
+        <div class="stamp-clock">
+          <input type="time" id="last_well_time" aria-describedby="last_well_warning">
+          <button type="button" class="stamp-approx" aria-pressed="false" disabled>頃</button>
+          <button type="button" class="stamp-unknown" aria-pressed="false">時刻不明</button>
+          <button type="button" class="stamp-now">現在日時</button>
+        </div>
+        <div class="stamp-warning" id="last_well_warning" role="alert" hidden>現在より後の日時です。日付と時刻をご確認ください。</div>
       </div>
-      <label>最終食事時刻</label>
-      <div class="time-row">
-        <input type="time" id="last_meal_time">
-        <button class="time-btn" onclick="setNow('last_meal_time')">Now</button>
+      <div class="patient-stamp" data-stamp="lastMeal" role="group" aria-label="最終食事">
+        <div class="stamp-head">
+          <label for="last_meal_time">最終食事</label>
+          <output class="empty" aria-live="polite">未入力</output>
+        </div>
+        <div class="stamp-days" role="group" aria-label="最終食事の日付">
+          <button type="button" data-days="0" aria-pressed="false">今日<small></small></button>
+          <button type="button" data-days="1" aria-pressed="false">昨日<small></small></button>
+          <button type="button" data-days="2" aria-pressed="false">一昨日<small></small></button>
+          <label class="stamp-calendar">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3 10h18M8 15h2m4 0h2"/></svg>
+            日付指定<input type="date" id="last_meal_date" aria-label="最終食事の日付を指定">
+          </label>
+        </div>
+        <div class="stamp-clock">
+          <input type="time" id="last_meal_time" aria-describedby="last_meal_warning">
+          <button type="button" class="stamp-approx" aria-pressed="false" disabled>頃</button>
+          <button type="button" class="stamp-unknown" aria-pressed="false">時刻不明</button>
+          <button type="button" class="stamp-now">現在日時</button>
+        </div>
+        <div class="stamp-warning" id="last_meal_warning" role="alert" hidden>現在より後の日時です。日付と時刻をご確認ください。</div>
       </div>
       <label>かかりつけ医療機関</label>
       <textarea id="patient_hospital" placeholder="かかりつけ医療機関を記載" style="min-height:60px"></textarea>
@@ -2375,6 +2443,135 @@ function validateTreatmentFields(section) {
     for(const list of Object.values(data || {})) if(!Array.isArray(list) || !list.every(v=>typeof v==='string')) fail();
   }
 }
+function patientCalendarDate(d) {
+  return [String(d.getFullYear()).padStart(4,'0'), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+}
+function validPatientDate(value) {
+  return typeof value==='string' && /^[0-9]{4}-\d{2}-\d{2}$/.test(value) && !value.startsWith('0000') &&
+    patientCalendarDate(new Date(value+'T12:00'))===value;
+}
+function validatePatientTimes(patient) {
+  if(!patient) return;
+  for(const key of ['lastWell','lastMeal']) {
+    const time=patient[key], date=patient[key+'Date'], approx=patient[key+'Approx'], unknown=patient[key+'TimeUnknown'];
+    if((date!=null && date!=='' && !validPatientDate(date)) || (time!=null && time!=='' && clockMinute(time)===null) ||
+       (approx!=null && typeof approx!=='boolean') || (unknown!=null && typeof unknown!=='boolean') ||
+       (approx && !time) || (unknown && time)) throw Error('最終健常・最終食事の日時を確認してください');
+  }
+}
+function patientStampDate(patient,key) {
+  const date=patient[key+'Date'];
+  if(date!=null) return date;
+  if(key==='lastWell' && patient.lastWell && datetimeLocalToTime(patient.strokeOnsetAt)===patient.lastWell) {
+    const previous=patient.strokeOnsetAt.slice(0,10);
+    if(validPatientDate(previous)) return previous;
+  }
+  return '';
+}
+function patientStampText(patient,key) {
+  const date=patientStampDate(patient,key).replace(/-/g,'/');
+  const time=patient[key];
+  if(time) return (date ? date+' ' : '')+time+(patient[key+'Approx'] ? '頃' : '')+(date ? '' : '（日付未入力）');
+  if(patient[key+'TimeUnknown']) return (date ? date+' ' : '')+'時刻不明';
+  return date ? date+' 時刻未入力' : '';
+}
+const patientTimeFields=Array.from(document.querySelectorAll('.patient-stamp'),root=>({
+  key:root.dataset.stamp, date:root.querySelector('input[type=date]'), time:root.querySelector('input[type=time]'),
+  days:root.querySelectorAll('[data-days]'), approx:root.querySelector('.stamp-approx'),
+  unknown:root.querySelector('.stamp-unknown'), now:root.querySelector('.stamp-now'),
+  summary:root.querySelector('output'), warning:root.querySelector('.stamp-warning')
+}));
+function readPatientTimes() {
+  const values={};
+  for(const f of patientTimeFields) {
+    const unknown=f.unknown.getAttribute('aria-pressed')==='true';
+    values[f.key]=unknown ? '' : f.time.value;
+    values[f.key+'Date']=f.date.value;
+    values[f.key+'TimeUnknown']=unknown;
+    values[f.key+'Approx']=!!values[f.key] && f.approx.getAttribute('aria-pressed')==='true';
+  }
+  values.strokeOnsetAt=values.lastWellDate && values.lastWell ? values.lastWellDate+'T'+values.lastWell : '';
+  return values;
+}
+function restorePatientTimes(patient) {
+  for(const f of patientTimeFields) {
+    f.date.value=patientStampDate(patient,f.key);
+    f.time.value=patient[f.key] ? patient[f.key].padStart(5,'0') : '';
+    f.approx.setAttribute('aria-pressed',String(!!patient[f.key+'Approx']));
+    f.unknown.setAttribute('aria-pressed',String(!!patient[f.key+'TimeUnknown']));
+  }
+  showPatientTimes();
+}
+function patientDateDaysAgo(now,days) {
+  return new Date(now.getFullYear(),now.getMonth(),now.getDate()-days,12);
+}
+function showPatientTimes() {
+  const now=new Date(), today=patientCalendarDate(now), values=readPatientTimes();
+  for(const f of patientTimeFields) {
+    f.date.max=today;
+    let recent=false;
+    for(const button of f.days) {
+      const d=patientDateDaysAgo(now,Number(button.dataset.days));
+      const selected=patientCalendarDate(d)===f.date.value;
+      button.querySelector('small').textContent=(d.getMonth()+1)+'/'+d.getDate();
+      button.setAttribute('aria-pressed',String(selected));
+      recent ||= selected;
+    }
+    f.date.parentElement.classList.toggle('selected',!!f.date.value && !recent);
+    f.time.disabled=values[f.key+'TimeUnknown'];
+    f.approx.disabled=!values[f.key];
+    f.approx.setAttribute('aria-pressed',String(values[f.key+'Approx']));
+    const label=patientStampText(values,f.key);
+    f.summary.classList.toggle('empty',!label);
+    if(f.summary.textContent!==(label || '未入力')) f.summary.textContent=label || '未入力';
+    f.warning.hidden=!(f.date.value>today || (f.date.value===today && f.time.value>now.toTimeString().slice(0,5)));
+  }
+}
+function bindPatientTimes() {
+  const commit=()=>{showPatientTimes();updateState();};
+  for(const f of patientTimeFields) {
+    for(const button of f.days) button.onclick=()=>{
+      const day=patientCalendarDate(patientDateDaysAgo(new Date(),Number(button.dataset.days)));
+      f.date.value=f.date.value===day ? '' : day;
+      commit();
+    };
+    f.date.onchange=commit;
+    f.date.onclick=()=>{
+      if(f.date.showPicker) {
+        try { f.date.showPicker(); } catch {}
+      }
+    };
+    f.time.onchange=commit;
+    f.approx.onclick=()=>{
+      f.approx.setAttribute('aria-pressed',String(f.approx.getAttribute('aria-pressed')!=='true'));
+      commit();
+    };
+    f.unknown.onclick=()=>{
+      f.unknown.setAttribute('aria-pressed',String(!f.time.disabled));
+      f.time.value='';
+      commit();
+    };
+    f.now.onclick=()=>{
+      const now=new Date();
+      f.date.value=patientCalendarDate(now);
+      f.time.value=now.toTimeString().slice(0,5);
+      f.unknown.setAttribute('aria-pressed','false');
+      f.approx.setAttribute('aria-pressed','false');
+      commit();
+    };
+  }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) showPatientTimes();});
+  function refreshCalendar() {
+    const now=new Date();
+    const delay=60000-now.getSeconds()*1000-now.getMilliseconds();
+    setTimeout(()=>{
+      if(!document.hidden && (now.getDate()!==new Date().getDate() || patientTimeFields.some(f=>!f.warning.hidden))) showPatientTimes();
+      refreshCalendar();
+    },delay+50);
+  }
+  refreshCalendar();
+}
+
 function validateClinicalStorage(key, text) {
   const value = JSON.parse(text, (name, entry) => {
     if(['__proto__','constructor','prototype'].includes(name)) throw Error('保存ファイルの構造を確認してください');
@@ -2407,6 +2604,7 @@ function validateClinicalStorage(key, text) {
       const drugs = record.patient?.[key];
       if(drugs != null && (!Array.isArray(drugs) || !drugs.every(v=>typeof v==='string'))) throw Error('内服薬の形式を確認してください');
     }
+    validatePatientTimes(record.patient);
     for(const field of ['strokeOnsetAt','strokeDiscoveryAt']) {
       const stamp = record.patient?.[field];
       if(stamp != null && (typeof stamp !== 'string' || (stamp && !/^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(stamp)))) throw Error('脳卒中の日時を確認してください');
@@ -4360,7 +4558,7 @@ function applySmartTime(inputEl) {
 }
 
 function getBaseTimeForInput(inputEl) {
-  if(inputEl.hasAttribute('data-cpa-flow-time')) return '';
+  if(inputEl.hasAttribute('data-cpa-flow-time') || inputEl.closest('.patient-stamp')) return '';
   const parsedVital = parseVitalTimeInputId(inputEl.id);
   if(parsedVital) return getDefaultVitalTime(parsedVital.type, parsedVital.idx);
                                         
@@ -6174,8 +6372,7 @@ function updateState() {
   state.patient.history = $('#patient_history')?.value || '';
   state.patient.medication = $('#patient_medication')?.value || '';
   state.patient.allergy = $('#patient_allergy')?.value || '';
-  state.patient.lastWell = $('#last_well_time')?.value || '';
-  state.patient.lastMeal = $('#last_meal_time')?.value || '';
+  Object.assign(state.patient,readPatientTimes());
   state.patient.hospital = $('#patient_hospital')?.value || '';
   state.car.departure = $('#car_departure')?.value || '';
   state.car.scene_arrival = $('#scene_arrival')?.value || '';
@@ -6420,7 +6617,7 @@ ${today}
   referralText += referralDocumentSection('患者情報', [
     referralField('年代・性別', agePart), referralField('既往歴', patient.history), referralField('内服', patient.medication), referralField('アレルギー', patient.allergy),
     referralField('発見日時', patient.strokeDiscoveryAt?.replace('T',' '), '：'), referralField('発症前の生活状況', premorbidText(patient), '：'),
-    referralField('最終健常', patient.lastWell), referralField('最終食事', patient.lastMeal), referralField('かかりつけ', patient.hospital)
+    referralField('最終健常', patientStampText(patient,'lastWell')), referralField('最終食事', patientStampText(patient,'lastMeal')), referralField('かかりつけ', patient.hospital)
   ]);
   referralText += referralDocumentSection('先行救急隊活動', [
     referralField('タイムライン', emsTimelineText),
@@ -7124,7 +7321,8 @@ function generateReport() {
   r += '\n';
   
          
-  const hasPatientInfo = state.patient?.strokeDiscoveryAt || premorbidText(state.patient) || state.patient?.history || state.patient?.medication || state.patient?.allergy || state.patient?.lastWell || state.patient?.lastMeal || state.patient?.hospital;
+  const wellText=patientStampText(state.patient,'lastWell'), mealText=patientStampText(state.patient,'lastMeal');
+  const hasPatientInfo = state.patient?.strokeDiscoveryAt || premorbidText(state.patient) || state.patient?.history || state.patient?.medication || state.patient?.allergy || wellText || mealText || state.patient?.hospital;
   if(hasPatientInfo) {
     r += '【患者情報】\n';
     if(state.patient.strokeDiscoveryAt) r += '発見日時：'+state.patient.strokeDiscoveryAt.replace('T',' ')+'\n';
@@ -7132,8 +7330,8 @@ function generateReport() {
     if(state.patient.history) r += `既往歴：${state.patient.history}\n`;
     if(state.patient.medication) r += `常用薬：${state.patient.medication}\n`;
     if(state.patient.allergy) r += `アレルギー：${state.patient.allergy}\n`;
-    if(state.patient.lastWell) r += `最終健常：${state.patient.lastWell}\n`;
-    if(state.patient.lastMeal) r += `最終食事：${state.patient.lastMeal}\n`;
+    if(wellText) r += `最終健常：${wellText}\n`;
+    if(mealText) r += `最終食事：${mealText}\n`;
     if(state.patient.hospital) r += `かかりつけ：${state.patient.hospital}\n`;
     r += '\n';
   }
@@ -7438,8 +7636,7 @@ function restoreUI() {
   if (!state.request.content) state.request.content = '';
   renderRequestInfoChips();
   renderRequestContentChips();
-  $('#last_well_time').value = state.patient?.lastWell || '';
-  $('#last_meal_time').value = state.patient?.lastMeal || '';
+  restorePatientTimes(state.patient);
   $('#patient_hospital').value = state.patient?.hospital || '';
   $('#car_departure').value = state.car?.departure || '';
   $('#scene_arrival').value = state.car?.scene_arrival || '';
@@ -8479,17 +8676,15 @@ function toggleStrokeLvo(key) {
   updateState();
 }
 
-function timeToDatetimeLocal(timeStr) {
-  if (!timeStr || typeof timeStr !== 'string') return '';
-  const t = timeStr.trim();
-  if (!/^\d{1,2}:\d{2}$/.test(t)) return '';
-  const [h, m] = t.split(':');
-  const d = new Date();
-  d.setHours(parseInt(h, 10), parseInt(m, 10), 0, 0);
-  const y = d.getFullYear();
-  const mo = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${mo}-${day}T${String(h).padStart(2, '0')}:${m}`;
+function strokeOnsetFields(patient,ems) {
+  const stamp=patient.strokeOnsetAt || '';
+  const partial=patientStampText(patient,'lastWell') ||
+    (ems.stroke_onset ? '救急隊発症時刻 '+ems.stroke_onset+'（日付未入力）' : '');
+  return {
+    onset_time:stamp,
+    onset_approx:stamp && patient.lastWellApprox ? '1' : '',
+    onset_partial:stamp ? '' : partial
+  };
 }
 
 function latestTimedVital(rows, anchor = '') {
@@ -8568,8 +8763,7 @@ function buildStrokeNotifySnapshot() {
     version: 1,
     savedAt: new Date().toISOString(),
     fields: {
-      onset_time: p.strokeOnsetAt && datetimeLocalToTime(p.strokeOnsetAt) === p.lastWell
-        ? p.strokeOnsetAt : (timeToDatetimeLocal(p.lastWell) || timeToDatetimeLocal(ems.stroke_onset) || ''),
+      ...strokeOnsetFields(p,ems),
       discovery_time: p.strokeDiscoveryAt || '',
       preadl_note: p.preadlNote || '',
       med_other: splitMedicationText(p.medication,p).manual
@@ -8629,9 +8823,13 @@ function openStrokeNotify() {
 function applyStrokeAssessment(record, snap, data) {
   const section = record.cardr, patient = record.patient, fields = data.fields, st = data.state;
   const previous = snap.state;
-  if(fields.onset_time !== snap.fields.onset_time) {
-    patient.strokeOnsetAt = fields.onset_time;
-    patient.lastWell = datetimeLocalToTime(fields.onset_time);
+  const onset=fields.onset_time || '';
+  if(onset!==(snap.fields.onset_time || '') || (onset && fields.onset_approx!==snap.fields.onset_approx)) {
+    patient.strokeOnsetAt=onset;
+    patient.lastWellDate=onset.slice(0,10);
+    patient.lastWell=datetimeLocalToTime(onset);
+    patient.lastWellApprox=!!onset && fields.onset_approx==='1';
+    patient.lastWellTimeUnknown=false;
   }
   if(fields.discovery_time !== snap.fields.discovery_time) patient.strokeDiscoveryAt = fields.discovery_time;
   if(fields.preadl_note !== snap.fields.preadl_note) patient.preadlNote = fields.preadl_note;
@@ -8728,6 +8926,7 @@ function normalizeCarRecord(input){if(!input||typeof input!=='object'||Array.isA
  return out;}
 
 function init() {
+  bindPatientTimes();
                                   
   const saved = readClinicalStorage('doctorCarV1');
   if(saved) {

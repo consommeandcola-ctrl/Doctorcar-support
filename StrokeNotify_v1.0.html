@@ -6,7 +6,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Stroke Notify v1.3</title>
+<title>Stroke Notify v1.4</title>
 <meta name="theme-color" content="#5b21b6">
 <meta name="description" content="脳卒中通知チェックリスト｜GitHub Pages / カー記録連携">
 <meta property="og:title" content="Stroke Notify">
@@ -221,6 +221,9 @@
     color: #fff;
     border-color: transparent;
   }
+  #onset_approx_btn { min-width:52px; min-height:40px; margin-top:5px; font-size:14px; }
+  #onset_approx_btn[hidden], #onset_hint[hidden] { display:none; }
+  #onset_hint { color:var(--primary-color); }
   .preset-btn.sm { font-size: 11px; padding: 4px 8px; }
   .preset-btn.xs { font-size: 11px; padding: 3px 7px; }
 
@@ -768,7 +771,7 @@
   <div class="icon" aria-hidden="true">🧠</div>
   <div>
     <h1>Stroke Notify</h1>
-    <p>脳卒中通知チェックリスト <span style="font-weight:600">v1.3</span></p>
+    <p>脳卒中通知チェックリスト <span style="font-weight:600">v1.4</span></p>
   </div>
   <div class="header-actions">
     <button type="button" class="btn-update" id="btn_update" title="最新版に更新">🔄</button>
@@ -786,6 +789,10 @@
       <div class="field-block">
         <div class="field-label">発症（最終健常）</div>
         <input class="text-input" type="datetime-local" id="onset_time" autocomplete="off">
+        <input type="hidden" id="onset_partial">
+        <input type="hidden" id="onset_approx">
+        <div id="onset_hint" class="field-label" aria-live="polite" hidden></div>
+        <button type="button" class="preset-btn" id="onset_approx_btn" aria-pressed="false" hidden>頃</button>
       </div>
       <div class="field-block">
         <div class="field-label">発見</div>
@@ -1359,6 +1366,16 @@ class StrokeNotifyApp {
       document.getElementById(id).addEventListener('click', (e) => this.toggleCheck(e.currentTarget, key));
     });
 
+    document.getElementById('onset_approx_btn').addEventListener('click',()=>{
+      const approx=document.getElementById('onset_approx');
+      approx.value=approx.value==='1' ? '' : '1';
+      this.saveDraft();
+      this.updatePreview();
+    });
+    document.getElementById('onset_time').addEventListener('input',()=>{
+      if(this.val('onset_time')) document.getElementById('onset_partial').value='';
+      else document.getElementById('onset_approx').value='';
+    });
     ['onset_time', 'discovery_time', 'preadl_note', 'med_other', 'wish_detail'].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.addEventListener('input', () => { this.saveDraft(); this.updatePreview(); });
@@ -1973,7 +1990,7 @@ class StrokeNotifyApp {
     const lines = [
       '【脳卒中通知】',
       '',
-      `発症時刻（最終健常時刻）：${this.fmtDatetime(this.val('onset_time'))}`,
+      `発症時刻（最終健常時刻）：${this.onsetText()}`,
       `発見時刻：${this.fmtDatetime(this.val('discovery_time'))}`,
       '',
       `発症前の状況：${this.state.preadl.length ? this.state.preadl.join('、') : '未選択'}${this.val('preadl_note') ? '（補足: ' + this.val('preadl_note') + '）' : ''}`,
@@ -2014,7 +2031,23 @@ class StrokeNotifyApp {
     return lines.filter(line => line !== null && line !== undefined).join('\n');
   }
 
+  onsetText() {
+    const stamp=this.val('onset_time');
+    if(!stamp) return this.val('onset_partial') || '未入力';
+    const year=stamp.slice(0,4);
+    return (year===String(new Date().getFullYear()) ? '' : year+'年') +
+      this.fmtDatetime(stamp)+(this.val('onset_approx')==='1' ? '頃' : '');
+  }
+
   updatePreview() {
+    const btn=document.getElementById('onset_approx_btn');
+    btn.hidden=!this.val('onset_time');
+    const approx=this.val('onset_approx')==='1';
+    btn.classList.toggle('selected',approx);
+    btn.setAttribute('aria-pressed',String(approx));
+    const hint=document.getElementById('onset_hint');
+    hint.textContent=this.val('onset_time') ? '' : (this.val('onset_partial') || '');
+    hint.hidden=!hint.textContent;
     document.getElementById('preview').textContent = this.buildMessage();
   }
 
@@ -2023,7 +2056,9 @@ class StrokeNotifyApp {
       visit:this.link?.visit || '',
       state: this.state,
       fields: {
-        onset_time: this.val('onset_time'),
+        onset_time: this.val('onset_time') || '',
+        onset_partial: this.val('onset_partial') || '',
+        onset_approx: this.val('onset_approx') || '',
         discovery_time: this.val('discovery_time'),
         preadl_note: this.val('preadl_note'),
         med_other: this.val('med_other'),
