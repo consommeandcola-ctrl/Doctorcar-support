@@ -40,7 +40,7 @@
 <meta name="theme-color" content="#2563eb">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>ドクターカー活動記録 v3.10.18 (2026/12/24) - タブ版</title>
+<title>ドクターカー活動記録 v3.10.19 (2026/12/25) - タブ版</title>
 <style>
 :root{
   --ink:#111827;--muted:#6b7280;--bg:#f2f2f7;--card:#fff;
@@ -664,6 +664,10 @@ main {
 .medication-dialog{box-sizing:border-box;width:min(92vw,29rem);max-height:80vh;overflow:auto;padding:16px;border:1px solid #cbd5e1;border-radius:14px;color:var(--text,#182334);background:var(--card,#fff)}
 .medication-dialog [hidden]{display:none!important}
 .medication-dialog header button{flex:none;width:auto;min-width:4.2em;white-space:nowrap}
+.record-choice .btn{width:100%;white-space:normal;line-height:1.4;min-height:44px;height:auto;margin-top:8px}
+.record-choice textarea{width:100%;font-size:16px;user-select:text;-webkit-user-select:text;box-sizing:border-box}
+.record-choice strong{font-size:1.08rem}
+.record-choice p{line-height:1.55;margin:.6rem 0}
 .medication-dialog::backdrop{background:rgba(16,24,40,.5)}
 .medication-dialog header,.medication-history-row{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:12px}
 .medication-history-row span{flex:1;overflow-wrap:anywhere}
@@ -725,12 +729,92 @@ main {
 @container (max-width:285px){
   .patient-stamp .stamp-clock{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 }
+#cpa_events_container .vital-card{padding:0;background:white;border:1px solid #c4d4e0;border-radius:14px;overflow:visible}
+.cpbox{padding:10px;color:#122f45;font-size:14px;line-height:1.45;container-type:inline-size;font-variant-numeric:tabular-nums;scroll-margin-top:100px}
+.cpbox button,.cpbox summary{cursor:pointer}
+.cpbar,.cpmoment,.cpdates,.cpout,.cpquick,.cpflowpair{display:flex;align-items:center;gap:5px}
+.cpbar{justify-content:space-between;margin-bottom:8px}
+.cpbar b{font-size:16px}
+.cpbar span,.cpprev{font-size:12px;color:#456276}
+.cpbox .cpbar .vital-del{position:static;padding:7px;font-size:12px;min-width:42px}
+.cpdates>*{flex:1;min-width:0}
+.cpbox .cpdate,.cpbox .cpnow,.cpbox .cpaware,.cpout button,.cpquick button,.cpfix button{position:relative;font:inherit;font-weight:550;font-size:13px;display:flex;align-items:center;justify-content:center;min-height:42px;margin:0;padding:4px 1px;text-align:center;background:#fff;color:#143a55;border:1px solid #c1d0dc;border-radius:9px;line-height:1.25}
+.cpbox .cpdate{flex-direction:column;gap:2px;height:46px}
+.cpdate small{font-size:11.5px;color:inherit}
+.cpbox .cpdate input{position:absolute;inset:0;height:100%;width:100%;padding:0;opacity:0;cursor:pointer}
+.cpbox .cpdate input::-webkit-calendar-picker-indicator{position:absolute;inset:0;height:100%;width:100%;padding:0;margin:0}
+.cpbox .cpdate:focus-within{outline:2px solid #1466ac}
+.cpbox .cpdates [aria-pressed=true],.cpbox .cpdates [data-selected=true]{background:#165da8;color:#fff;border-color:#165da8}
+.cpbox .cpmoment{display:grid;grid-template-columns:66px 68px minmax(0,1fr) 43px;margin-top:7px}
+.cpbox .cpmoment label{font-size:13.5px;color:#142e47;margin:0;font-weight:600}
+.cpbox .cpmoment select,.cpbox .cpmoment input,.cpfixed{min-width:0;min-height:43px;padding:4px;font-size:16px;white-space:nowrap;text-align:center;border:0;border-radius:9px;background-color:#f0f4f8;color:#17374e}
+.cpbox .cpmoment input{width:100%;font-weight:600;display:block}
+.cpbox .cpmoment select{padding:5px 16px 5px 3px;background-position:right 5px center;font-size:14px;text-align-last:center}
+.cpfixed{display:grid;place-items:center;font-size:13px;background:#fff}
+.cpbox .cpnow{background:#eaf4ff;color:#13579d;border:0}
+.cpbox .cpaware{grid-column:3/5;background:#f1f5f9;border-color:#f1f5f9;font-size:15px}
+.cpout,.cpquick{margin:9px 0 4px}
+.cpout button{flex:1;min-width:0}
+.cpout [aria-pressed=true]{background:#006e69;color:white;border-color:#006e69}
+.cpquick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cpquick button{color:#105590}
+.cpresult{padding:9px 10px;margin-top:9px;background:#e9f6f5;border:1px solid #a9d9d4;border-radius:11px}
+.cpflowpair{align-items:stretch}
+.cpflowpair .cpa-flow-row{display:grid;flex:1;gap:2px;font-size:13px;line-height:1.4;margin:0;color:#125f5d}
+.cpflowpair .cpa-flow-row span:last-child{font-size:18px;font-weight:700}
+.cpresult>.cpa-flow-row{flex-wrap:wrap;gap:4px;padding-top:7px;border-top:1px solid #badedc;font-size:13px;margin-top:6px;color:#125f5d}
+.cpresult>.cpa-flow-row span:last-child{font-size:15px}
+.cpfix button{width:100%;margin-top:6px;color:#8b4209;border-color:#e4bc97}
+.cpbox details{border-top:1px solid #d8e1ea;margin-top:4px}
+.cpbox summary{font-weight:550;padding:12px 0;color:#25475f;font-size:13px}
+.cpbox .cpa-choice{color:#234359;min-height:32px}
+.cpbox .cpa-occurrence{padding:9px}
+.cpbox .cpa-time-row{gap:3px}
+.cpbox .cpa-time-row select{padding-left:4px;padding-right:18px;background-position:right 4px center;font-size:14px}
+.cpbox .cpa-time-row input{padding:5px}
+.cpbox .cpa-time-row .time-btn{padding:12px 6px}
+.cpbox .cpa-time-row .time-btn,.cpbox .cpa-choice input{flex-shrink:0}
+.cpbox .cpa-flow-warning:not(:empty){color:#922c17;font-weight:600}
+.cpbox .cpa-origin{font-size:12px}
+.cpbox .cpa-origin:empty{display:none}
+@container(max-width:280px){
+ .cpbox .cpmoment{grid-template-columns:55px 57px minmax(0,1fr) 38px;gap:3px}
+ .cpbox .cpmoment label,.cpbox .cpmoment select,.cpbox .cpdate{font-size:12px}
+ .cpbox .cpmoment input{padding:0}
+ .cpbox .cpdate small{font-size:10px}
+ .cpbox .cpmoment input::-webkit-calendar-picker-indicator{width:12px;margin:0;padding:0}
+}
+.cpbox .cpmoment.approx label::after{content:'頃';font-size:10px;font-weight:650;display:inline-block;background:#f9e9c9;color:#764512;padding:0 3px;border-radius:3px;margin-left:2px}
+.cpbox .cpdate{white-space:nowrap}
+.cpbox .cpmoment input{position:relative}
+@media(max-width:365px){
+  #cpa_events_container{margin:0 -9px}
+  #cardr_examTabs,#fd_examTabs{gap:4px}
+  #cardr_examTabs>*,#fd_examTabs>*{padding:9px 10px}
+  .cpbox .cpdate{font-size:11px}
+  .cpbox .cpbar b{font-size:14px}
+  .cpbox .cpmoment input::-webkit-calendar-picker-indicator{position:absolute;inset:0;opacity:0;margin:0;padding:0;width:100%;height:100%}
+  .cpbox .cpmoment input::-webkit-datetime-edit{display:flex;justify-content:center}
+}
+.cpdate-dialog{width:min(92vw,430px);border:0;padding:18px;border-radius:16px;max-height:86dvh;overflow:auto;font-size:14px;color:var(--text)}
+.cpdate-dialog::backdrop{background:#0c283a70}
+.cpdate-dialog p{white-space:pre-line;line-height:1.6}
+.cpdate-dialog label,.cpbox .cptime-kind,.cpbox .cptime-kind label{display:flex;align-items:center;gap:8px;min-height:42px;font-size:14px;margin:0}
+.cpdate-dialog input,.cpbox .cptime-kind input{width:20px;height:20px;padding:0;flex:0 0 auto}
+.cpdate-dialog button{width:48%;margin-right:2%}
+.cpbox .cptime-kind span{min-width:82px}
+.cpbox .cptime-kind label{min-width:67px}
+.cpbox .cpmoment.unknown label::after{content:'不詳';font-size:11px;display:block;color:#85500f}
+.cpbox .cpmoment input:disabled{opacity:.65}
+.cpbox .cpresult .cpa-flow-row{min-width:0}
+.cpbox .cpresult .cpa-flow-row span{white-space:normal;overflow-wrap:anywhere}
+.cpbox .cpa-origin{white-space:pre-line}
 </style>
 </head>
 <body>
 <header>
   <h1>🚗 ドクターカー</h1>
-  <div class="version">v3.10.18 (2026/12/24)</div>
+  <div class="version">v3.10.19 (2026/12/25)</div>
 </header>
 <div class="record-safety"><button type="button" id="recordSaveStatus" onclick="openRecordStoragePanel()" aria-live="polite">保存・復元</button></div>
 <dialog id="recordStoragePanel" style="max-width:90vw;width:480px;border:1px solid #cbd5e1;border-radius:12px;padding:18px">
@@ -892,7 +976,7 @@ main {
           <label>覚知</label>
           <div class="time-row">
             <input type="time" id="ems_aware" data-cpa-flow-time>
-            <button class="time-btn" onclick="setNow('ems_aware')">Now</button>
+            <button class="time-btn" onclick="cpaAwareNow()">今</button>
           </div>
         </div>
         <div>
@@ -1661,6 +1745,20 @@ main {
 
 
 
+<dialog id="abgChangeDialog" class="medication-dialog record-choice" aria-labelledby="abgChangeTitle" aria-describedby="abgChangeInfo">
+  <strong id="abgChangeTitle">血液ガスの検体を確認</strong>
+  <p id="abgChangeInfo"></p>
+  <button type="button" class="btn" id="abgKeep">同じ検体の種別を訂正（値を保持）</button>
+  <button type="button" class="btn" id="abgFresh">別検体として入力（旧値を消去）</button>
+  <button type="button" class="btn" id="abgCancel" autofocus>戻る</button>
+</dialog>
+<dialog id="copyFailureDialog" class="medication-dialog record-choice" aria-labelledby="copyFailureTitle">
+  <strong id="copyFailureTitle" role="alert">コピーできませんでした</strong>
+  <p>再試行するか、下の本文を長押しして手動でコピーしてください。</p>
+  <textarea id="copyManualText" aria-label="手動コピー用の本文" readonly rows="6" spellcheck="false"></textarea>
+  <button type="button" class="btn" id="copyRetry">再試行</button>
+  <button type="button" class="btn" id="copyClose">閉じる</button>
+</dialog>
 <dialog id="medicationDialog" class="medication-dialog" aria-labelledby="medicationTitle">
   <header><strong id="medicationTitle"></strong><button type="button" class="chip" onclick="this.closest('dialog').close()">閉じる</button></header>
   <div id="medicationHistory"></div>
@@ -2395,12 +2493,16 @@ function validateCpaEvent(e) {
   for(const field of ['arrestTime','cprStart','ivTime','intubationTime','pericardioTime','roscTime','endTime','handoffTime']) {
     if(!optional(e[field],time)) fail();
   }
-  for(const field of ['cprDay','roscDay','endDay','handoffDay']) {
-    if(e[field] !== undefined && e[field] !== 0 && e[field] !== 1) fail();
-  }
   for(const field of ['observationTime','instructionTime','confirmationTime']) if(!optional(e[field],time)) fail();
-  for(const field of ['awareDay','observationDay','instructionDay','confirmationDay']) {
-    if(e[field] !== undefined && ![-1,0,1].includes(e[field])) fail();
+  if(e.eventDate!==undefined && e.eventDate!=='' && !validPatientDate(e.eventDate))fail();
+  if(!optional(e.eventId,k=>typeof k==='string' && k.length<=100) || !optional(e.eventRole,k=>['first','restart'].includes(k)))fail();
+  if(!optional(e.reviewedDuration,v=>typeof v==='string' && v.length<=1500))fail();
+  if(!optional(e.reviewedCallTimes,v=>typeof v==='string'&&v.length<=160))fail();
+  for(const [field,key] of Object.entries(cpaDayFor)){
+    if(!optional(e[key],cpaValidOffset))fail();
+    if(e.eventDate && e[field] && e[key]!==null && !validPatientDate(cpaIso(e.eventDate,e[key])))fail();
+    for(const suffix of ['Approx','Unknown'])if(!optional(e[field+suffix],v=>typeof v==='boolean'))fail();
+    if(e[field+'Unknown'] && e[field])fail();
   }
   for(const field of ['adoptEstimate','showReference','arrestTimeFromPulseObservation','cprSameAsArrest']) if(!optional(e[field],v=>typeof v === 'boolean')) fail();
   const people = ['','家族','居合わせた人','救急隊','医療者','その他','不詳'];
@@ -2507,6 +2609,14 @@ function patientDateDaysAgo(now,days) {
 }
 function showPatientTimes() {
   const now=new Date(), today=patientCalendarDate(now), values=readPatientTimes();
+  for(const row of document.querySelectorAll('.cpdates[data-today]')){
+    const idx=Number(row.dataset.index);
+    if(row.dataset.today!==today && cpaRecords()[idx]){
+      const holder=document.createElement('div');
+      holder.innerHTML=cpaDateButtons(cpaRecords()[idx],idx);
+      row.replaceWith(holder.querySelector('.cpdates'));
+    }
+  }
   for(const f of patientTimeFields) {
     f.date.max=today;
     let recent=false;
@@ -2774,7 +2884,8 @@ function buildRecordedExamLines(section) {
 }
 const CPA_REVIEW_FIELDS = {arrestTime:'心停止時刻', rhythm:'初期波形', witnessed:'目撃', bystander:'バイスタンダーCPR'};
 
-function normalizeCpaEvent(event) {
+function normalizeCpaEvent(event,position=0) {
+  event={...event,eventId:event.eventId||clinicalId(),eventRole:position?'restart':'first'};
   if(event.cpaInputVersion === 1) return event;
   const next = {...event, cpaInputVersion:1, pendingCpa:{}};
   for(const key of Object.keys(CPA_REVIEW_FIELDS)) {
@@ -2811,14 +2922,17 @@ function buildRecordedCpaLines(fd, aware = '') {
       const isFirst = idx === 0;
       const entry = [];
       if(isFirst) entry.push(...cpaCircumstanceLines(cpa, aware));
-      if(cpa.arrestTime) entry.push(`心停止時刻：${cpa.arrestTime}`);
+      if(cpa.arrestTime) entry.push(`心停止時刻：${cpaStamp(cpa,'arrestTime')}`);
+      if(!isFirst && cpa.arrestTimeUnknown)entry.push('再心停止時刻：不詳');
+      if(cpa.cprStartUnknown)entry.push(isFirst?'胸骨圧迫開始：不詳':'胸骨圧迫再開：不詳');
+      if(isFirst && cpa.ivTimeUnknown)entry.push('末梢確保：時刻不詳');
       if(cpa.rhythm) entry.push(`初期波形：${cpa.rhythm}`);
       if(isFirst) {
         if(typeof cpa.witnessed === 'boolean') entry.push(`目撃：${cpa.witnessed ? 'あり' : 'なし'}`);
         if(typeof cpa.bystander === 'boolean') entry.push(`バイスタンダーCPR：${cpa.bystander ? 'あり' : 'なし'}`);
       }
-      if(!isFirst && cpa.cprStart) entry.push('胸骨圧迫再開：' + cpaTimeText(cpa.cprStart, cpa.cprDay));
-      if(isFirst && cpa.ivTime) entry.push(`末梢確保：${cpa.ivTime}`);
+      if(!isFirst && cpa.cprStart) entry.push('胸骨圧迫再開：' + cpaStamp(cpa,'cprStart','cprDay'));
+      if(isFirst && cpa.ivTime) entry.push(`末梢確保：${cpaStamp(cpa,'ivTime','ivDay')}`);
       const changes = (cpa.rhythmChanges || []).slice(1).filter(change => change.rhythm);
       if(changes.length) entry.push(`波形変化：${changes.map(change => `${change.time} ${change.rhythm}`).join(' → ')}`);
       const defibTimes = cpa.defibrillationTimes || [];
@@ -2835,23 +2949,21 @@ function buildRecordedCpaLines(fd, aware = '') {
       }
       if(isFirst) {
         if(cpa.lt) entry.push('LT挿入：実施');
-        if(cpa.intubation) entry.push(`気管挿管：${cpa.intubationTime || '実施'}`);
-        if(cpa.pericardio) entry.push(`心膜腔穿刺：${cpa.pericardioTime || '実施'}`);
+        if(cpa.intubation) entry.push(`気管挿管：${cpaStamp(cpa,'intubationTime') || '実施'}`);
+        if(cpa.pericardio) entry.push(`心膜腔穿刺：${cpaStamp(cpa,'pericardioTime') || '実施'}`);
       }
       if(isFirst) {
-        const times = [
-          ['指令員のCPR指示', cpa.instructionTime, cpa.instructionDay],
-          ['救急隊による心停止確認', cpa.confirmationTime, cpa.confirmationDay],
-          ['胸骨圧迫開始', cpa.cprStart, cpa.cprDay]
-        ].filter(([,time]) => time);
+        const times = ['instructionTime','confirmationTime','cprStart'].filter(field=>cpa[field]);
         if(cpa.compressor) entry.push('初回胸骨圧迫の開始者：' + cpa.compressor);
-        if(aware && (entry.length || times.length || cpa.outcome || cpa.handoffTime || cpa.memo || cpa.showReference)) {
-          times.unshift(['消防覚知', aware, cpa.awareDay]);
-        }
-        times.sort((a,b) => cpaTimeMinute(a[1],a[2]) - cpaTimeMinute(b[1],b[2]));
-        for(const [label,time,day] of times) entry.push(label + '：' + cpaTimeText(time,day));
+        if(aware && (entry.length || times.length || cpa.outcome || cpa.handoffTime || cpa.memo || cpa.showReference))times.unshift('aware');
+        const labels={aware:'消防覚知',instructionTime:'指令員のCPR指示',confirmationTime:'救急隊による心停止確認',cprStart:'胸骨圧迫開始'};
+        const timeOf=k=>k==='aware'?aware:cpa[k];
+        const value=k=>cpaTimeMinute(timeOf(k),cpa[cpaDayFor[k]]);
+        times.sort((a,b)=>value(a)-value(b));
+        for(const k of times)entry.push(labels[k]+'：'+cpaStamp(cpa,k,cpaDayFor[k],timeOf(k)));
       }
       appendCpaOutcomeFlowLines(entry, cpa, isFirst, aware);
+      const warning=cpaCrossWarning(cpa,cpaEvents[idx-1]);if(warning)entry.push('CPA時刻要確認：'+warning);
       if(cpa.memo) entry.push(`蘇生中の特記事項：${cpa.memo}`);
       if(entry.length) {
         if(cpaEvents.length > 1) lines.push(`【心停止イベント ${idx + 1}${!isFirst ? '（再心停止）' : ''}】`);
@@ -3585,6 +3697,8 @@ window.openBsDial = () => {
 window.addCpaEvent = () => {
   const newEvent = {
     cpaInputVersion: 1,
+    eventId: clinicalId(),
+    eventRole: cpaRecords().length?'restart':'first',
     arrestTime: '',
     rhythm: '',
     rhythmChanges: [{time:'', rhythm:''}],
@@ -3606,18 +3720,10 @@ window.addCpaEvent = () => {
     memo: ''
   };
   
-  if(state.cardr.cpaEvents.length) newEvent.cprSameAsArrest = true;
+  if(state.cardr.cpaEvents.length) newEvent.cprSameAsArrest = false;
   state.cardr.cpaEvents.push(newEvent);
   renderCpaEvents();
   updateState();
-};
-
-window.deleteCpaEvent = (idx) => {          
-  if(confirm('この心停止イベントを削除しますか?')) {
-    state.cardr.cpaEvents.splice(idx, 1);
-    renderCpaEvents();
-    updateState();
-  }
 };
 
 function cpaTimeInputValue(time) {
@@ -3662,10 +3768,6 @@ function cpaOccurrenceFields(event) {
 function cpaInitialTimeline(event) {
   const actors = ['家族','居合わせた人','救急隊','医療者','その他','不詳'].map(value => [value,value]);
   return `<div class="cpa-initial-timeline">
-    <div><label for="cpa_aware_0">消防覚知</label><div class="time-row cpa-time-row">
-      ${cpaDaySelect(event,0,'awareDay','消防覚知',true)}
-      <button type="button" class="btn small ghost" id="cpa_aware_0" onclick="editCpaAware()">${escapeHtml(state.ems.aware || '時刻を入力')}</button>
-    </div></div>
     <div>${cpaFlowTimeInput(event,0,'instructionTime','instructionDay','指令員がCPRを指示した時刻',true)}</div>
     <div>${cpaFirstSelect(event,'compressor','初回の胸骨圧迫を始めた人',actors)}</div>
     <div>${cpaFlowTimeInput(event,0,'confirmationTime','confirmationDay','救急隊が心停止を確認した時刻',true)}</div>
@@ -3697,19 +3799,18 @@ function readEmsAwareTime() {
   const value = $('#ems_aware').value;
   if(state.ems.aware === value) return;
   state.ems.aware = value;
+  const current=cpaRecords()[0];
+  if(current){
+    delete current.reviewedCallTimes;
+    if(!value){delete current.awareApprox;delete current.awareDay}
+    const day=document.getElementById('cpa_awareDay_0');if(day&&!value)day.value='0';
+    const flag=document.getElementById('cpa_awareApprox_0');if(flag&&!value)flag.checked=false;
+  }
   const edit = document.getElementById('cpa_aware_0');
   if(edit) {
     edit.textContent = value || '時刻を入力';
     calcFlowTimes(0);
   }
-}
-
-function cpaDaySelect(event,idx,field,label,previousDay) {
-  const days = previousDay ? [[-1,'前日'],[0,'同日'],[1,'翌日']] : [[0,'同日'],[1,'翌日']];
-  return `<select id="cpa_${field}_${idx}" aria-label="${label}の日付"
-    onchange="updateCpaEventField(${idx}, '${field}', Number(this.value))">
-    ${days.map(([value,text]) => `<option value="${value}" ${value === (event[field] ?? 0) ? 'selected' : ''}>${text}</option>`).join('')}
-  </select>`;
 }
 
 function cpaFlowTimeInput(event, idx, field, dayField, label, previousDay = false) {
@@ -3719,7 +3820,7 @@ function cpaFlowTimeInput(event, idx, field, dayField, label, previousDay = fals
     <div class="time-row cpa-time-row">
       ${dayField ? cpaDaySelect(event,idx,dayField,label,previousDay) : ''}
       <input type="time" id="${id}" data-cpa-flow-time ${handoffAttr} value="${cpaTimeInputValue(event[field])}" onchange="updateCpaEventField(${idx}, '${field}', this.value)">
-      <button type="button" class="time-btn" onclick="setCpaEventNow(${idx}, '${field}')">Now</button>
+      <button type="button" class="time-btn" onclick="cpaRecordNow(${idx}, '${field}')">今</button>
     </div>`;
 }
 
@@ -3727,9 +3828,262 @@ function cpaFlowRow(id, label) {
   return `<div class="cpa-flow-row"><span>${label}</span><span id="${id}">-- 分</span></div>`;
 }
 
+const cpaDayFor={arrestTime:"arrestDay",aware:"awareDay",intubationTime:"intubationDay",pericardioTime:"pericardioDay",cprStart:'cprDay',roscTime:'roscDay',endTime:'endDay',handoffTime:'handoffDay',observationTime:'observationDay',instructionTime:'instructionDay',confirmationTime:'confirmationDay',ivTime:'ivDay'};
+function cpaIso(day,offset=0){
+  if(!validPatientDate(day)||!cpaValidOffset(offset))return '';
+  const date=new Date(day+'T12:00');
+  date.setDate(date.getDate()+offset);
+  return patientCalendarDate(date);
+}
+function cpaMD(day){return day ? Number(day.slice(5,7))+'/'+Number(day.slice(8)) : ''}
+function cpaDateButtons(e,i){
+  const today=patientCalendarDate(new Date());
+  const previous=cpaRecords()[i-1];
+  const date=validPatientDate(e.eventDate)?e.eventDate:'';
+  const opts=['今日','昨日','一昨日'].map((title,d)=>{
+    const val=cpaIso(today,-d);
+    return '<button type="button" class="cpdate" data-d="'+d+'" aria-pressed="'+(val===date)+'" onclick="changeCpaBase('+i+',this)">'+title+'<small>'+cpaMD(val)+'</small></button>';
+  });
+  const prev=previous?.outcome==='rosc' && previous.roscTime ? '<div class="cpprev">前回ROSC　'+cpaStamp(previous,'roscTime','roscDay')+'</div>' : '';
+  return prev+'<div class="cpdates" data-today="'+today+'" data-index="'+i+'">'+opts.join('')+'<label class="cpdate custom" data-selected="'+Boolean(date&&![0,1,2].some(d=>cpaIso(today,-d)===date))+'">日付指定<small>'+(date&&![0,1,2].some(d=>cpaIso(today,-d)===date)?cpaMD(date):'その他')+'</small><input aria-label="基準日を選ぶ" id="cpDate_'+i+'" type="date" value="'+date+'" max="'+today+'" onchange="changeCpaBase('+i+',this)"></label></div>';
+}
+const cpaDateLabels={
+  arrestTime:'心停止',aware:'消防覚知',cprStart:'圧迫開始',roscTime:'ROSC',endTime:'終了・病着',
+  handoffTime:'引継ぎ',ivTime:'末梢確保',observationTime:'観察',instructionTime:'CPR指示',confirmationTime:'救急隊確認',
+  intubationTime:'挿管',pericardioTime:'心膜腔穿刺'
+};
+function cpaDateOffset(base,day){
+  return Math.round((Date.parse(day+'T00:00Z')-Date.parse(base+'T00:00Z'))/86400000);
+}
+function cpaValidOffset(value){
+  return Number.isInteger(value) && Math.abs(value)<=3652058;
+}
+function changeCpaBase(i,button){
+  const e=cpaRecords()[i],today=patientCalendarDate(new Date());
+  const day=button.type==='date'?button.value:cpaIso(today,-Number(button.dataset.d));
+  if(button.type!=='date' && button.closest('.cpdates').dataset.today!==today){showPatientTimes();alert('日付が変わりました。もう一度選択してください。');return}
+  if(day===e.eventDate)return;
+  if(day && (!validPatientDate(day)||day>today)){alert('基準日を確認してください。');renderCpaEvents();return}
+  const rows=Object.entries(cpaDateLabels).filter(([k])=>(k==='aware'?i===0&&state.ems.aware:e[k]) && e[cpaDayFor[k]]!==null);
+  function applyRecord(next){
+    if(cpaRecords()[i]!==e)return;
+    Object.assign(e,next);delete e.reviewedCallTimes;
+    renderCpaEvents();updateState();
+  }
+  if(!e.eventDate || !rows.length){applyRecord({eventDate:day});return}
+  if(!day){
+    if(confirm('基準日を解除して日付の前後関係だけを残しますか？'))applyRecord({eventDate:''});
+    else renderCpaEvents();
+    return;
+  }
+  const dialog=document.createElement('dialog');
+  dialog.className='cpdate-dialog';
+  dialog.innerHTML='<h3>日付を訂正</h3><p>基準日 '+e.eventDate+' → '+day+'</p><p>移動する時刻だけ選んでください。未選択の実日付は維持します。</p>';
+  const controls=rows.map(([k,label])=>{
+    const d=cpaDayFor[k],offset=e[d]??0, before=cpaIso(e.eventDate,offset),after=cpaIso(day,offset);
+    const row=document.createElement('label'),check=document.createElement('input');
+    check.type='checkbox';
+    row.append(check,document.createTextNode(label+' '+(k==='aware'?state.ems.aware:e[k])+'　'+cpaMD(before)+' → '+cpaMD(after)));
+    dialog.append(row);
+    return {check,d,offset,before};
+  });
+  const preview=document.createElement('p'),save=document.createElement('button'),cancel=document.createElement('button');
+  preview.setAttribute('aria-live','polite');
+  function result(obj){
+    const flow=getCpaFlowTimes(obj,i===0,state.ems.aware);
+    return 'No Flow '+cpaNoFlowText(flow)+' ／ Low Flow '+cpaDurationText(obj.outcome==='hospital'?flow.hospitalLowFlow:flow.lowFlow,flow.approxEnd)
+      +(i===0?' ／ 覚知から '+(flow.interval.text||'—'):'')+(flow.warnings.length?'　'+flow.warnings.join(' '):'');
+  }
+  function calculate(){
+    const next={...e,eventDate:day};
+    for(const {check,d,offset,before} of controls)next[d]=check.checked?offset:cpaDateOffset(day,before);
+    if(next.cprSameAsArrest && next.arrestDay!==next.cprDay)next.cprSameAsArrest=false;
+    preview.textContent='変更前　'+result(e)+'\n変更後　'+result(next);
+    return next;
+  }
+  dialog.onchange=calculate;calculate();
+  cancel.textContent='戻る';save.textContent='変更を適用';
+  cancel.className='btn ghost';save.className='btn';
+  dialog.append(preview,cancel,save);document.body.append(dialog);
+  cancel.onclick=()=>dialog.close();
+  save.onclick=()=>{applyRecord(calculate());dialog.close('saved')};
+  dialog.onclose=()=>{dialog.remove();if(dialog.returnValue!=='saved')renderCpaEvents()};
+  dialog.showModal();
+}
+function cpaDaySelect(event,idx,field,label){
+  const day=event[field]===undefined?0:event[field];
+  const days=[-1,0,1];
+  if(cpaValidOffset(day) && !days.includes(day))days.push(day);
+  days.push(null);
+  return '<select id="cpa_'+field+'_'+idx+'" aria-label="'+escapeHtml(label)+'の日付" onchange="updateCpaEventField('+idx+',\''+field+'\',this.value===\'?\'?null:Number(this.value))">'+
+    days.map(d=>'<option value="'+(d===null?'?':d)+'" '+(d===day?'selected':'')+'>'+cpaDayName(event,d)+'</option>').join('')+'</select>';
+}
+function setCpaUnknown(i,k,unknown){
+  const e=cpaRecords()[i];
+  if(unknown && e[k] && !confirm('記録済みの '+cpaStamp(e,k,cpaDayFor[k])+' を時刻不詳に変更しますか？')){renderCpaEvents();return}
+  if(unknown){
+    e[k]='';delete e[k+'Approx'];delete e[cpaDayFor[k]];
+    if(k==='arrestTime'){
+      delete e.adoptEstimate;delete e.arrestTimeFromPulseObservation;
+      if(e.cprSameAsArrest){e.cprSameAsArrest=false;e.cprStart='';delete e.cprDay;delete e.cprStartApprox}
+    }
+    if(k==='cprStart'){e.cprSameAsArrest=false;delete e.reviewedCallTimes}
+    if(e.pendingCpa)delete e.pendingCpa[k];
+  }
+  e[k+'Unknown']=unknown;
+  renderCpaEvents();updateState();
+}
+function cpaExtra(e,i){
+  const entries=[['arrestTime','心停止'],['cprStart',i?'再開':'初回圧迫']];
+  if(!i)entries.push(['aware','消防覚知'],['ivTime','末梢確保']);
+  if(e.outcome)entries.push([e.outcome==='rosc'?'roscTime':'endTime',e.outcome==='rosc'?'ROSC':e.outcome==='hospital'?'病着':'蘇生終了']);
+  if(e.handoffTime)entries.push(['handoffTime','引継ぎ']);
+  return entries.map(([k,t])=>{
+    const approx='<label><input type="checkbox" id="cpa_'+k+'Approx_'+i+'" '+(e[k+'Approx']?'checked':'')+' onchange="updateCpaEventField('+i+',\''+k+'Approx\',this.checked)">頃</label>';
+    const unknown=k==='aware'||k==='handoffTime'?'':'<label><input type="checkbox" id="cpa_'+k+'Unknown_'+i+'" '+(e[k+'Unknown']?'checked':'')+' onchange="setCpaUnknown('+i+',\''+k+'\',this.checked)">不詳</label>';
+    return '<div class="cptime-kind"><span>'+t+'</span>'+approx+unknown+'</div>';
+  }).join('');
+}
+function cpaStamp(e,field,dayKey,explicit){
+  const t=explicit??e[field];if(!t)return '';
+  const day=e[dayKey||cpaDayFor[field]];
+  const stamp=cpaIso(e.eventDate,day);
+  return (stamp?stamp.replaceAll('-','/')+' '+t:cpaTimeText(t,day))+(e[field+'Approx']?'頃':'');
+}
+function cpaDayName(e,d){
+  if(d===null)return '日不詳';
+  const date=cpaIso(e.eventDate,d);
+  return date?cpaMD(date):cpaTimeText(' ',d).trim()||'同日';
+}
+function cpaMoment(e,i,field,dayKey,title,pre=false){
+  const day=dayKey?cpaDaySelect(e,i,dayKey,title,pre):'<span class="cpfixed">'+(cpaMD(e.eventDate)||'基準日')+'</span>';
+  const control=field==='aware'?'<button class="cpaware" type="button" id="cpa_aware_0" onclick="editCpaAware()">'+escapeHtml(state.ems.aware||'時刻を入力')+'</button>':
+    '<input type="time" data-cpa-flow-time id="cpa_'+field+'_'+i+'" value="'+cpaTimeInputValue(e[field])+'" onchange="updateCpaEventField('+i+',\''+field+'\',this.value,true)"><button type="button" class="cpnow" onclick="cpaRecordNow('+i+',\''+field+'\')">今</button>';
+  return '<div class="cpmoment"><label for="cpa_'+field+'_'+i+'">'+title+'</label>'+day+control+'</div>';
+}
+function cpaRecordNow(i,field){
+  const e=cpaRecords()[i],now=new Date(),today=patientCalendarDate(now),d=cpaDayFor[field];
+  if(!e.eventDate && (e.arrestTime||Object.keys(cpaDayFor).some(k=>e[k])||(!i && state.ems.aware))){
+    alert('入力済みの時刻があります。基準日を選んでから「今」を押してください。');return;
+  }
+  if(e.eventDate && e.eventDate!==today && (!d||cpaIso(e.eventDate,1)!==today)){
+    alert('「今」はこの時刻の日付範囲外です。基準日を確認してください。');return;
+  }
+  if(e[field]&&!confirm(cpaStamp(e,field,d)+' を現在日時に置き換えますか？'))return;
+  if(!e.eventDate)e.eventDate=today;
+  if(d)e[d]=today===e.eventDate?0:1;
+  e[field+'Approx']=false;
+  updateCpaEventField(i,field,now.toTimeString().slice(0,5),true);
+  renderCpaEvents();
+}
+function cpaDurationText(v,approx){
+  return Number.isFinite(v)?(approx?'約':'')+v+'分':'-- 分';
+}
+function cpaAwareInterval(cpa,first,aware){
+  if(!first || !aware || !cpa.cprStart)return {text:'',minutes:null};
+  const diff=cpaTimeMinute(cpa.cprStart,cpa.cprDay)-cpaTimeMinute(aware,cpa.awareDay);
+  if(!Number.isFinite(diff))return {text:'日付不詳',minutes:null};
+  if(Math.abs(diff)>=720 && cpa.reviewedCallTimes!==cpaCallKey(cpa,aware))return {text:'日付要確認',minutes:null,review:true};
+  const min=cpaDurationText(Math.abs(diff),cpa.cprStartApprox||cpa.awareApprox);
+  return {minutes:diff,text:diff===0?(cpa.cprStartApprox||cpa.awareApprox?'約0分':'0分（同じ分）'):diff<0?'覚知の'+min+'前':min};
+}
+function cpaCallKey(e,aware){
+  return JSON.stringify([e.eventDate||'',e.awareDay||0,aware,e.cprDay||0,e.cprStart]);
+}
+function cpaReviewCall(){
+  const e=cpaRecords()[0],aware=state.ems.aware;
+  const delta=cpaTimeMinute(e.cprStart,e.cprDay)-cpaTimeMinute(aware,e.awareDay);
+  if(confirm('消防覚知 '+cpaStamp(e,'aware','awareDay',aware)+' ／ 初回圧迫 '+cpaStamp(e,'cprStart','cprDay')+'\n覚知の'+Math.abs(delta)+'分'+(delta<0?'前':'後')+'として記録しますか？')){
+    e.reviewedCallTimes=cpaCallKey(e,aware);calcFlowTimes(0);updateState()
+  }
+}
+function cpaAwareNow(){
+  const e=cpaRecords()[0];
+  if(!e){setNow('ems_aware');return}
+  const now=new Date(),today=patientCalendarDate(now);
+  if(e.eventDate && ![e.eventDate,cpaIso(e.eventDate,1)].includes(today)){alert('基準日を確認してください。');return}
+  if(!e.eventDate && (e.arrestTime||Object.keys(cpaDayFor).some(k=>e[k]))){alert('基準日を選んでから「今」を押してください。');return}
+  const input=document.getElementById('ems_aware');
+  if(input.value&&!confirm('消防覚知 '+input.value+' を現在日時に変更しますか？'))return;
+  if(!e.eventDate)e.eventDate=today;
+  e.awareDay=e.eventDate===today?0:1;delete e.awareApprox;
+  input.value=now.toTimeString().slice(0,5);
+  readEmsAwareTime();renderCpaEvents();updateState();
+}
+function cpaRecords(){return state.cardr.cpaEvents||[]}
+function cpaCrossWarning(current,prior){
+  if(!prior || !current.arrestTime || prior.outcome!=='rosc'|| !prior.roscTime)return '';
+  const last=cpaIso(prior.eventDate,prior.roscDay);
+  const currentDay=cpaIso(current.eventDate,current.arrestDay);
+  if(!last||!currentDay)return '前回ROSCとの日付関係を確認してください。';
+  if(currentDay+'T'+cpaTimeInputValue(current.arrestTime)<last+'T'+cpaTimeInputValue(prior.roscTime))return '再心停止が前回ROSCより前です。日付・時刻を確認してください。';
+  return '';
+}
+function cpaOutcomeChange(idx,value){
+  const e=cpaRecords()[idx];if(e.outcome===value)return;
+  if((e.endTime||e.roscTime)&& !confirm('転帰の変更で、前の時刻 '+(e.roscTime||e.endTime)+' が解除されます。変更しますか？'))return;
+  e.outcome=value;
+  e.roscTime='';e.endTime='';
+  for(const k of ['roscDay','endDay','endTimeApprox','roscTimeApprox','endTimeUnknown','roscTimeUnknown'])delete e[k];
+  renderCpaEvents();updateState();
+}
+function deleteCpaEvent(i){
+  const all=cpaRecords();
+  if(i===0&&all.length>1){alert('再心停止を初回に繰り上げないため、初回の削除を保留しました。初回の内容を訂正してください。');return}
+  if(confirm('イベント '+(i+1)+' の記録を削除しますか？')){all.splice(i,1);renderCpaEvents();updateState()}
+}
+function cpaDateAlerts(cpa,i,flow){
+  const host=document.getElementById('cpdayfix_'+i);
+  if(!host)return;
+  const buttons=[];
+  const start=cpaTimeMinute(cpa.arrestTime,cpa.arrestDay);
+  const cpr=cpaTimeMinute(cpa.cprStart,cpa.cprDay);
+  for(const [key,field,label,from] of [['cprDay','cprStart','圧迫',start],['roscDay','roscTime','ROSC',cpr],['endDay','endTime',cpa.outcome==='hospital'?'病着':'終了',cpr],['handoffDay','handoffTime','引継ぎ',cpr]]){
+    if(!cpa[field]||!Number.isFinite(from))continue;
+    const delta=cpaTimeMinute(cpa[field],cpa[key])-from;
+    const newDay=Math.ceil((from-clockMinute(cpa[field]))/1440);
+    const alt=cpaTimeMinute(cpa[field],newDay)-from;
+    if((delta<0||delta>=1440)&&alt>=0&&alt<1440)buttons.push('<button type="button" onclick="updateCpaEventField('+i+',\''+key+'\','+newDay+');renderCpaEvents()">'+label+'を'+cpaDayName(cpa,newDay)+'に変更（'+alt+'分）</button>');
+  }
+  if(i===0 && flow.interval.review){
+    const call=cpaTimeMinute(state.ems.aware,cpa.awareDay);
+    const next=Math.round((call-clockMinute(cpa.cprStart))/1440),option=cpaTimeMinute(cpa.cprStart,next)-call;
+    if(!Number.isFinite(start) && Math.abs(option)<720){
+      buttons.push('<button type="button" onclick="updateCpaEventField(0,\'cprDay\','+next+');renderCpaEvents()">圧迫を'+cpaDayName(cpa,next)+'に変更（覚知の'+Math.abs(option)+'分'+(option<0?'前':'後')+'）</button>');
+    }
+    buttons.push('<button type="button" onclick="cpaReviewCall()">入力済みの覚知日・圧迫日を確認</button>');
+  }
+  if(flow.longDuration){
+    buttons.push('<button type="button" onclick="acceptCpaDuration('+i+')">24時間以上の区間を確認</button>');
+  }
+  host.innerHTML=buttons.join('');
+}
+function cpaDurationKey(e,aware=state.ems.aware){
+  const fields=['eventDate','situation','observationMode','observationMinutes','adoptEstimate','outcome'];
+  for(const [k,d] of Object.entries(cpaDayFor))fields.push(k,d);
+  return JSON.stringify(fields.map(k=>k==='aware'?aware:e[k]));
+}
+function acceptCpaDuration(i){
+  const e=cpaRecords()[i];
+  const stamps=Object.keys(cpaDayFor).filter(k=>e[k]).map(k=>cpaDateLabels[k]+'　'+cpaStamp(e,k));
+  if(confirm('24時間以上の区間があります。日付・時刻を確認して計算に使用しますか？\n'+stamps.join('\n'))){
+    e.reviewedDuration=cpaDurationKey(e);
+    calcFlowTimes(i);updateState();
+  }
+}
+function cpaDurationPanel(e,i){
+  return '<div class="cpresult" aria-live="polite" id="flow_times_'+i+'"><div class="cpflowpair">'+
+    cpaFlowRow('no_flow_time_'+i,'No Flow')+
+    (e.outcome==='hospital'?cpaFlowRow('hospital_low_flow_time_'+i,'病着時Low Flow（暫定）'):cpaFlowRow('low_flow_time_'+i,'Low Flow'))+
+    '</div>'+(i===0?cpaFlowRow('cpa_call_interval_0','消防覚知 → 初回胸骨圧迫')+'<p id="cpa_origin_0" class="cpa-origin"></p>':'')+
+    (e.handoffTime?cpaFlowRow('prehospital_low_flow_time_'+i,'引継ぎ時Low Flow（暫定）'):'')+
+    '<div class="cpa-flow-warning" id="flow_warning_'+i+'" role="status"></div><div id="cpdayfix_'+i+'" class="cpfix"></div></div>';
+}
+
 function renderCpaEvents() {
   const container = $('#cpa_events_container');
   if(!container) return;
+  const expanded=new Set(Array.from(container.querySelectorAll('details[open]'),el=>el.closest('.vital-card').dataset.eventId+':'+el.dataset.cpSection));
   container.innerHTML = '';
   
   if(state.cardr.cpaEvents.length === 0) {
@@ -3741,67 +4095,55 @@ function renderCpaEvents() {
     const card = document.createElement('div');
     card.className = 'vital-card';
     card.style.marginBottom = '12px';
-    const outcomeLabel = event.outcome === 'rosc' ? ' (ROSC)' : event.outcome === 'death' ? ' (死亡)' : event.outcome === 'hospital' ? ' (病着)' : '';
     const isFirst = idx === 0;
     
     card.innerHTML = `
-      ${cpaReviewControls(event,idx)}
-      <div class="vital-header">
-        <div style="font-weight:600">心停止イベント ${idx + 1}${isFirst ? '' : '（再心停止）'}${outcomeLabel}</div>
-        <button class="vital-del" onclick="deleteCpaEvent(${idx})">削除</button>
-      </div>
-      <div style="padding:12px">
-        ${isFirst ? cpaOccurrenceFields(event) : ''}
-        <div class="grid2" style="margin-bottom:12px">
-          <div>
-            <label for="cpa_arrestTime_${idx}">${isFirst ? '心停止時刻' : '再心停止時刻'}</label>
-            <div class="time-row">
-              <input type="time" id="cpa_arrestTime_${idx}" data-cpa-flow-time value="${cpaTimeInputValue(event.arrestTime)}" onchange="updateCpaEventField(${idx}, 'arrestTime', this.value, true)">
-              <button class="time-btn" onclick="setCpaEventNow(${idx}, 'arrestTime')">Now</button>
-            </div>
-          </div>
-          <div>
-            <label>初期波形</label>
-            <div class="vital-item" style="border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer;text-align:center" onclick="openCpaRhythmDial(${idx})">
-              <div class="vital-value" style="font-size:16px">${escapeHtml(event.rhythm || '未入力')}</div>
-            </div>
-          </div>
+      <div class="cpbox">
+        <div class="cpbar"><b>${isFirst ? '初回心停止' : '再心停止 '+idx}</b>
+          <span>${escapeHtml(event.eventDate||'基準日未指定')}</span>
+          <button type="button" class="vital-del" onclick="deleteCpaEvent(${idx})">削除</button>
         </div>
-        
-        ${isFirst ? `<div class="grid2" style="margin-top:12px">
-          ${[['witnessed','心停止の目撃'],['bystander','バイスタンダーCPR']].map(([field,label]) => `<label>${label}
-            <select onchange="updateCpaEventField(${idx}, '${field}', this.value === '' ? null : this.value === 'yes')">
-              <option value="" ${event[field] == null ? 'selected' : ''}>未確認</option>
-              <option value="yes" ${event[field] === true ? 'selected' : ''}>あり</option>
-              <option value="no" ${event[field] === false ? 'selected' : ''}>なし</option>
-            </select></label>`).join('')}
-        </div>` : ''}
-        
-        <div style="margin-top:12px">
-          ${isFirst ? cpaInitialTimeline(event) : ''}
-          ${isFirst ? '' : `<label class="cpa-choice"><input type="checkbox" id="cpa_sameRestart_${idx}"
-            ${event.cprSameAsArrest === true ? 'checked' : ''} onchange="updateCpaEventField(${idx}, 'cprSameAsArrest', this.checked)">
-            再心停止時刻を胸骨圧迫再開時刻にも使う</label>`}
-          ${cpaFlowTimeInput(event, idx, 'cprStart', 'cprDay', isFirst ? '胸骨圧迫開始時刻' : '胸骨圧迫再開時刻')}
-          <small>日付はこの心停止イベントの発生日を基準に選択してください。</small>
-          ${isFirst ? cpaFlowTimeInput(event, idx, 'ivTime', null, '末梢確保時刻') : ''}
+        ${cpaReviewControls(event,idx)}
+        ${cpaDateButtons(event,idx)}
+        ${cpaMoment(event,idx,'arrestTime','arrestDay',isFirst?'心停止':'再心停止')}
+        ${isFirst?cpaMoment(event,idx,'aware','awareDay','消防覚知',true):
+          `<label class="cpa-choice"><input type="checkbox" id="cpa_sameRestart_${idx}" ${event.cprSameAsArrest===true?'checked':''} onchange="updateCpaEventField(${idx},'cprSameAsArrest',this.checked)">再心停止と同時に圧迫再開</label>`}
+        ${cpaMoment(event,idx,'cprStart','cprDay',isFirst?'初回圧迫':'圧迫再開')}
+        <div class="cpout" role="group" aria-label="転帰">
+          ${[['rosc','ROSC'],['hospital','継続病着'],['death','蘇生終了']].map(([v,t])=>`<button type="button" onclick="setCpaOutcome(${idx}, '${v}')" aria-pressed="${event.outcome===v}">${t}</button>`).join('')}
         </div>
-        <h3 style="margin-top:12px">波形変化</h3>
-        <div id="rhythm_changes_${idx}"></div>
-        <button class="btn small" style="margin-top:8px" onclick="addRhythmChange(${idx})">＋ 波形変化を追加</button>
-        
-        <h3 style="margin-top:12px">除細動</h3>
+        <div id="cpa_outcome_area_${idx}">
+          ${event.outcome==='rosc'?cpaMoment(event,idx,'roscTime','roscDay','ROSC'):event.outcome?cpaMoment(event,idx,'endTime','endDay',event.outcome==='hospital'?'病着':'蘇生終了'):''}
+        </div>
+        ${cpaDurationPanel(event,idx)}
+        <div class="cpquick">
+          <button type="button" onclick="openCpaRhythmDial(${idx})">${escapeHtml(event.rhythm || (isFirst?'初期波形':'波形'))}</button>
+          <button type="button" onclick="addDefibrillationTime(${idx})">除細動 ＋</button>
+          <button type="button" onclick="addAdrenalineTime(${idx})">アドレナリン ＋</button>
+          <button type="button" onclick="addAmiodaroneTime(${idx})">アミオダロン ＋</button>
+        </div>
         <div id="defibrillation_times_${idx}"></div>
-        <button class="btn small" style="margin-top:8px;background:#dc2626;color:#fff" onclick="addDefibrillationTime(${idx})">⚡ 除細動追加</button>
-        
-        <h3 style="margin-top:12px">アドレナリン投与</h3>
         <div id="adrenaline_times_${idx}"></div>
-        <button class="btn small" style="margin-top:8px" onclick="addAdrenalineTime(${idx})">＋ アドレナリン追加</button>
-        
-        <h3 style="margin-top:12px">アミオダロン投与</h3>
         <div id="amiodarone_times_${idx}"></div>
-        <button class="btn small" style="margin-top:8px;background:#7c3aed;color:#fff" onclick="addAmiodaroneTime(${idx})">＋ アミオダロン追加</button>
-        
+        ${isFirst?`<details data-cp-section="0-story">
+          <summary>発生状況・目撃・指令・救急隊確認</summary>
+          ${cpaOccurrenceFields(event)}
+          ${cpaInitialTimeline(event)}
+          <div class="grid2">
+            ${[['witnessed','心停止の目撃'],['bystander','バイスタンダーCPR']].map(([field,label])=>`<label>${label}<select onchange="updateCpaEventField(0,'${field}',this.value===''?null:this.value==='yes')">
+            <option value="" ${event[field]==null?'selected':''}>未確認</option><option value="yes" ${event[field]===true?'selected':''}>あり</option><option value="no" ${event[field]===false?'selected':''}>なし</option></select></label>`).join('')}
+          </div>
+          <label id="cpa_reference_choice" class="cpa-choice"><input type="checkbox" id="cpa_showReference_0" ${event.showReference?'checked':''} onchange="updateCpaEventField(0,'showReference',this.checked)">覚知直前の心停止を仮定した参考最短値を併記</label>
+          <p id="cpa_reference_0" class="cpa-origin"></p>
+        </details>`:''}
+        <details data-cp-section="${idx}-flags">
+          <summary>時刻の「頃」・「不詳」・転帰の解除</summary>
+          ${cpaExtra(event,idx)}
+          ${event.outcome?`<button class="btn small ghost" type="button" onclick="setCpaOutcome(${idx},'')">転帰を解除</button>`:''}
+        </details>
+        <details data-cp-section="${idx}-treatment"><summary>${isFirst?'末梢確保・波形変化・気道・穿刺':'波形変化'}</summary>
+        ${isFirst?cpaFlowTimeInput(event,idx,'ivTime','ivDay','末梢確保時刻',true):''}
+        <div id="rhythm_changes_${idx}"></div><button class="btn small" onclick="addRhythmChange(${idx})">＋ 波形変化を追加</button>
         ${isFirst ? `<h3 style="margin-top:12px">気道確保</h3>
         <div class="checkline">
           <label class="check-toggle ${event.lt ? 'active' : ''}" data-event-index="${idx}" data-target="lt">
@@ -3814,10 +4156,7 @@ function renderCpaEvents() {
           </label>
         </div>
         <div id="cpa_intubation_time_area_${idx}" style="${event.intubation ? '' : 'display:none'};margin-top:8px">
-          <div class="time-row">
-            <input type="time" value="${escapeHtml(event.intubationTime)}" onchange="updateCpaEventField(${idx}, 'intubationTime', this.value)">
-            <button class="time-btn" onclick="setCpaEventNow(${idx}, 'intubationTime')">Now</button>
-          </div>
+          ${cpaFlowTimeInput(event,idx,'intubationTime','intubationDay','挿管時刻',true)}
         </div>
         <h3 style="margin-top:12px">その他処置</h3>
         <div class="checkline">
@@ -3826,50 +4165,25 @@ function renderCpaEvents() {
           </label>
         </div>
         <div id="cpa_pericardio_time_area_${idx}" style="${event.pericardio ? '' : 'display:none'};margin-top:8px">
-          <div class="time-row">
-            <input type="time" value="${escapeHtml(event.pericardioTime)}" onchange="updateCpaEventField(${idx}, 'pericardioTime', this.value)">
-            <button class="time-btn" onclick="setCpaEventNow(${idx}, 'pericardioTime')">Now</button>
-          </div>
+          ${cpaFlowTimeInput(event,idx,'pericardioTime','pericardioDay','心膜腔穿刺時刻',true)}
         </div>` : ''}
-        
-        <h3 style="margin-top:12px">転帰</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-          <div class="toggle-btn ${event.outcome === 'rosc' ? 'active' : ''}" style="flex:1;min-width:80px;text-align:center;${event.outcome === 'rosc' ? 'background:#22c55e;color:#fff;border-color:#22c55e' : ''}" onclick="setCpaOutcome(${idx}, 'rosc')">ROSC</div>
-          <div class="toggle-btn ${event.outcome === 'hospital' ? 'active' : ''}" style="flex:1;min-width:80px;text-align:center;${event.outcome === 'hospital' ? 'background:#f59e0b;color:#fff;border-color:#f59e0b' : ''}" onclick="setCpaOutcome(${idx}, 'hospital')">病着(継続)</div>
-          <div class="toggle-btn ${event.outcome === 'death' ? 'active' : ''}" style="flex:1;min-width:80px;text-align:center;${event.outcome === 'death' ? 'background:#6b7280;color:#fff;border-color:#6b7280' : ''}" onclick="setCpaOutcome(${idx}, 'death')">死亡</div>
-        </div>
-        <div id="cpa_outcome_area_${idx}">
-          ${event.outcome === 'rosc' ? cpaFlowTimeInput(event, idx, 'roscTime', 'roscDay', 'ROSC時刻') : ''}
-          ${event.outcome === 'hospital' || event.outcome === 'death'
-            ? cpaFlowTimeInput(event, idx, 'endTime', 'endDay', event.outcome === 'hospital' ? '病着時刻' : '蘇生終了時刻')
-            : ''}
-        </div>
-        <h3 style="margin-top:12px">プレホス活動終了</h3>
-        <button type="button" data-testid="cpa-handoff-btn-${idx}" class="toggle-btn ${event.handoffTime ? 'active' : ''}" aria-pressed="${event.handoffTime ? 'true' : 'false'}" style="width:100%;text-align:center;${event.handoffTime ? 'background:#0284c7;color:#fff;border-color:#0284c7' : ''}" onclick="recordCpaHandoff(${idx})">
-          ${event.handoffTime ? `CPA継続で引き継ぎ（${event.handoffDay === 1 ? '翌日 ' : ''}${escapeHtml(event.handoffTime)} 記録済み）` : 'CPA継続で引き継ぎ'}
-        </button>
-        <div id="cpa_handoff_area_${idx}" style="${event.handoffTime ? '' : 'display:none;'}margin-top:8px;padding:10px;background:#f0f9ff;border-radius:10px">
-          ${cpaFlowTimeInput(event, idx, 'handoffTime', 'handoffDay', '引継ぎ時刻')}
-          <button type="button" class="btn small ghost" style="margin-top:6px" onclick="clearCpaHandoff(${idx})">引継ぎを解除</button>
-        </div>
-        <div id="flow_times_${idx}" style="margin-top:12px;padding:12px;background:#f0f9ff;border-radius:10px;border:1px solid #0ea5e9">
-          ${cpaFlowRow('no_flow_time_' + idx, 'No Flow Time')}
-          ${event.outcome === 'rosc' || event.outcome === 'death' ? cpaFlowRow('low_flow_time_' + idx, 'Low Flow Time') : ''}
-          ${event.outcome === 'hospital' ? cpaFlowRow('hospital_low_flow_time_' + idx, '病着時Low Flow（暫定）') : ''}
-          ${event.handoffTime ? cpaFlowRow('prehospital_low_flow_time_' + idx, '引継ぎ時Low Flow（暫定）') : ''}
-          ${isFirst ? `<p id="cpa_origin_0" class="cpa-origin"></p>
-            <label id="cpa_reference_choice" class="cpa-choice"><input type="checkbox" id="cpa_showReference_0"
-              ${event.showReference ? 'checked' : ''} onchange="updateCpaEventField(0,'showReference',this.checked)">
-              覚知直前に心停止したと仮定した場合の最短No Flowを併記する</label>
-            <p id="cpa_reference_0" class="cpa-origin"></p>` : ''}
-          <div id="flow_warning_${idx}" class="cpa-flow-warning" role="status"></div>
-        </div>
-        <label style="margin-top:12px">特記事項</label>
-        <textarea class="memo" placeholder="蘇生中の経過・特記事項" onchange="updateCpaEventField(${idx}, 'memo', this.value)">${escapeHtml(event.memo)}</textarea>
+
+
+        </details>
+        <details data-cp-section="${idx}-handoff">
+          <summary>CPA継続で引継ぎ${event.handoffTime?"　"+cpaStamp(event,"handoffTime","handoffDay"):""}</summary>
+          <div id="cpa_handoff_area_${idx}">${cpaMoment(event,idx,'handoffTime','handoffDay','引継ぎ')}
+            <button class="btn small ghost" onclick="clearCpaHandoff(${idx})">引継ぎを解除</button>
+          </div>
+        </details>
+        <details data-cp-section="${idx}-memo"><summary>特記事項</summary>
+          <textarea class="memo" placeholder="蘇生中の経過・特記事項" onchange="updateCpaEventField(${idx}, 'memo', this.value)">${escapeHtml(event.memo)}</textarea>
+        </details>
       </div>
     `;
-    
+    card.dataset.eventId=event.eventId||'';
     container.appendChild(card);
+    card.querySelectorAll('details').forEach(el=>el.open=expanded.has(card.dataset.eventId+':'+el.dataset.cpSection));
     renderRhythmChanges(idx);
     renderDefibrillationTimes(idx);
     renderAdrenalineTimes(idx);
@@ -3881,11 +4195,17 @@ function renderCpaEvents() {
 function updateCpaEventField(idx, field, value, directTimeEntry = false) {
   const event = state.cardr.cpaEvents?.[idx];
   if(!event) return;
+  if(idx>0 && field==='cprSameAsArrest' && value && event.cprStart &&
+      (event.cprStart!==event.arrestTime || (event.cprDay??0)!==(event.arrestDay??0)) &&
+      !confirm('記録済みの圧迫再開 '+cpaStamp(event,'cprStart')+' を再心停止の時刻に合わせますか？')){
+    renderCpaEvents();return;
+  }
   if(idx === 0 && event.arrestTimeFromPulseObservation && (
     (field === 'situation' && value !== 'pulse') || (field === 'observationMode' && value !== 'clock')
   )) {
     event.arrestTime = '';
     delete event.arrestTimeFromPulseObservation;
+    delete event.arrestTimeApprox;delete event.arrestDay;
   }
   if(idx === 0 && field === 'arrestTime') {
     if(directTimeEntry && value && event.situation === 'pulse' && event.observationMode === 'clock') {
@@ -3899,14 +4219,34 @@ function updateCpaEventField(idx, field, value, directTimeEntry = false) {
     for(const dependent of ['observationTime','observationDay','observationMinutes','adoptEstimate']) delete event[dependent];
   }
   if(idx === 0 && field === 'arrestTime' && value) delete event.adoptEstimate;
+  if(field.endsWith('Approx') && value){
+    const k=field.slice(0,-6);
+    delete event[k+'Unknown'];
+    const box=document.getElementById('cpa_'+k+'Unknown_'+idx);if(box)box.checked=false;
+  }
+  if(cpaDayFor[field] && value){
+    delete event[field+'Unknown'];
+    const box=document.getElementById('cpa_'+field+'Unknown_'+idx);if(box)box.checked=false;
+  }
+  if(field==='adoptEstimate' && value){
+    delete event.arrestTimeUnknown;
+    const box=document.getElementById('cpa_arrestTimeUnknown_'+idx);if(box)box.checked=false;
+  }
   event[field] = value;
+  if(['cprStart','cprDay','awareDay'].includes(field))delete event.reviewedCallTimes;
+  if(!value && (field==='arrestTime'||cpaDayFor[field])) {
+    delete event[field+'Approx'];
+    const check=document.getElementById('cpa_'+field+'Approx_'+idx);if(check)check.checked=false;
+  }
   if(idx > 0) {
-    if(field === 'cprSameAsArrest' || (field === 'arrestTime' && event.cprSameAsArrest === true)) {
+    if(field === 'cprSameAsArrest' || (['arrestTime','arrestDay','arrestTimeApprox'].includes(field) && event.cprSameAsArrest === true)) {
       event.cprStart = event.cprSameAsArrest ? event.arrestTime : '';
-      event.cprDay = 0;
+      event.cprDay = event.cprSameAsArrest && event.arrestDay!==undefined?event.arrestDay:0;
+      event.cprStartApprox=Boolean(event.cprSameAsArrest && event.arrestTimeApprox);
+      if(event.cprSameAsArrest)delete event.cprStartUnknown;
       document.getElementById('cpa_cprStart_' + idx).value = cpaTimeInputValue(event.cprStart);
-      document.getElementById('cpa_cprDay_' + idx).value = '0';
-    } else if(field === 'cprStart' || field === 'cprDay') {
+      document.getElementById('cpa_cprDay_' + idx).value = event.cprDay===null?'?':String(event.cprDay);
+    } else if(field === 'cprStart' || field === 'cprDay' || field==='cprStartApprox') {
       event.cprSameAsArrest = false;
       document.getElementById('cpa_sameRestart_' + idx).checked = false;
     }
@@ -3914,10 +4254,11 @@ function updateCpaEventField(idx, field, value, directTimeEntry = false) {
   const pending = Object.hasOwn(event.pendingCpa || {}, field);
   if(pending) delete event.pendingCpa[field];
   if(field === 'handoffTime' && !value) delete event.handoffDay;
-  if(pending || ['handoffTime','handoffDay','situation','observationMode'].includes(field)) {
+  if(pending || (idx>0 && event.cprSameAsArrest && ['arrestDay','arrestTimeApprox'].includes(field)) || ['cprSameAsArrest','handoffTime','handoffDay','situation','observationMode'].includes(field)) {
     renderCpaEvents();
   } else {
     calcFlowTimes(idx);
+    if(cpaRecords()[idx+1])calcFlowTimes(idx+1);
   }
   updateState();
 }
@@ -3937,16 +4278,6 @@ window.toggleCheckState = (checkbox) => {
   }
 };
 
-
-window.setCpaEventNow = (idx, field) => {          
-  const now = new Date();
-  const time = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  if (state.cardr.cpaEvents[idx]) {
-    updateCpaEventField(idx,field,time,true);
-    renderCpaEvents();
-    updateState();
-  }
-};
 
 window.openCpaRhythmDial = (idx) => {          
   const rhythms = ['Asystole', 'PEA', 'Vf', 'Pulseless VT'];
@@ -4216,15 +4547,7 @@ window.openRhythmChangeRhythmDial = (idx, rIdx) => {
 
                  
 window.setCpaOutcome = (idx, outcome) => {
-  const event = state.cardr.cpaEvents?.[idx];
-  if(!event) return;
-  event.outcome = event.outcome === outcome ? '' : outcome;
-  event.roscTime = '';
-  event.endTime = '';
-  delete event.roscDay;
-  delete event.endDay;
-  renderCpaEvents();
-  updateState();
+  return cpaOutcomeChange(idx,outcome);
 };
 
                                          
@@ -4234,12 +4557,13 @@ function calcFlowTimes(idx) {
   const flow = getCpaFlowTimes(event, idx === 0, state.ems.aware);
   const setMinutes = (id, minutes) => {
     const target = document.getElementById(id);
-    if(target) target.textContent = Number.isFinite(minutes) ? `${minutes} 分` : '-- 分';
+    if(target) target.textContent = cpaDurationText(minutes,id.startsWith('prehospital')?flow.approxHandoff:flow.approxEnd);
   };
   const noFlow = document.getElementById('no_flow_time_' + idx);
   if(!noFlow) return;
   noFlow.textContent = cpaNoFlowText(flow);
   if(idx === 0) {
+    document.getElementById('cpa_call_interval_0').textContent=flow.interval.text||'—';
     document.getElementById('cpa_origin_0').textContent = flow.originText || '';
     document.getElementById('cpa_reference_0').textContent = flow.referenceText || flow.referenceReason || '';
     document.getElementById('cpa_reference_choice').hidden = event.situation === 'pulse' && event.observationMode === 'clock' && Boolean(event.arrestTime);
@@ -4252,7 +4576,27 @@ function calcFlowTimes(idx) {
   setMinutes('low_flow_time_' + idx, flow.lowFlow);
   setMinutes('hospital_low_flow_time_' + idx, flow.hospitalLowFlow);
   setMinutes('prehospital_low_flow_time_' + idx, flow.prehospitalLowFlow);
-  document.getElementById('flow_warning_' + idx).textContent = flow.warnings.join('\n');
+  document.getElementById('flow_warning_' + idx).textContent = [...flow.warnings,cpaCrossWarning(event,cpaRecords()[idx-1])].filter(Boolean).join('\n');
+  cpaDateAlerts(event,idx,flow);
+  const bar=document.getElementById('cpa_events_container').children[idx];
+  const details=bar.querySelector('[data-cp-section$="-treatment"] summary');
+  if(details && idx===0){
+    const iv=event.ivTime?cpaStamp(event,'ivTime'):event.ivTimeUnknown?'時刻不詳':'';
+    details.textContent='末梢確保'+(iv?' '+iv:'')+'・波形変化・気道・穿刺';
+  }
+  const story=bar.querySelector('[data-cp-section="0-story"] summary');
+  if(story){
+    const info=[event.source,event.compressor?'圧迫開始 '+event.compressor:'',event.showReference?'参考値を選択中':''].filter(Boolean);
+    story.textContent='発生状況・目撃・指令・救急隊確認'+(info.length?'　'+info.join('、'):'');
+  }
+  for(const k of ['arrestTime','aware','cprStart','roscTime','endTime','handoffTime']){
+    const input=bar.querySelector('#cpa_'+k+'_'+idx);
+    if(input){
+      const row=input.closest('.cpmoment');
+      row.classList.toggle('approx',Boolean((k==='aware'?state.ems.aware:event[k])&&event[k+'Approx']));
+      row.classList.toggle('unknown',Boolean(event[k+'Unknown']));
+    }
+  }
 }
 
 
@@ -4391,8 +4735,14 @@ const CARDR_VITAL_TIMELINE_IDS = [
   'cardr_contact', 'scene_departure', 'hospital_arrival'
 ];
 
+function canUseTimelineTime(id) {
+  if(id !== 'hospital_arrival' && id !== 'scene_departure') return true;
+  return ($('#transport_method')?.value ?? state.car?.transport_method) !== 'Iターン';
+}
+
 function getTimelineTimeFromDom(ids) {
   for (let i = ids.length - 1; i >= 0; i--) {
+    if(!canUseTimelineTime(ids[i])) continue;
     const el = document.getElementById(ids[i]);
     if (el && el.value) return el.value;
   }
@@ -4405,7 +4755,7 @@ function getTimelineTimeFromState(type) {
     return e.rp || e.departure || e.pickup || e.contact || e.arrival || e.aware || '';
   }
   const c = state.car || {};
-  return c.hospital_arrival || c.scene_departure || c.cardr_contact
+  return (canUseTimelineTime('hospital_arrival') && (c.hospital_arrival || c.scene_departure)) || c.cardr_contact
       || c.scene_arrival || c.departure || c.request_time || '';
 }
 
@@ -4417,6 +4767,7 @@ function parseVitalTimeInputId(id) {
 
 function getDefaultVitalTime(type, idx) {
   const vitals = state[type]?.vitals || [];
+  if(vitals[idx]?.timeSource === 'manual' && !vitals[idx].time) return '';
   const isFirstVital = idx === 0 || (idx === undefined && vitals.length === 0);
   if(isFirstVital) return getVitalContactTime(type);
   if (typeof idx === 'number' && idx > 0 && vitals[idx - 1]?.time) {
@@ -5978,11 +6329,77 @@ function migrateAbgData() {
   });
 }
 
+async function copyClinicalText(text, button, onSuccess) {
+  const dialog = $('#copyFailureDialog');
+  const manual = $('#copyManualText');
+  const retry = $('#copyRetry');
+  if(!text) { alert('コピーする本文がありません。'); return; }
+  if(button) {
+    clearTimeout(button.copyTimer);
+    button.dataset.copyLabel ||= button.textContent;
+    button.textContent = 'コピー中…';
+    button.disabled = true;
+  }
+  retry.disabled = true;
+  const source = state;
+  let copied = false;
+  try {
+    await navigator.clipboard.writeText(text);
+    copied = true;
+  } catch {
+    if(source !== state) return;
+    manual.value = text;
+    retry.onclick = () => copyClinicalText(text, button, onSuccess);
+    $('#copyClose').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      if(dialog.open) return;
+      manual.value = '';
+      retry.onclick = null;
+    };
+    if(!dialog.open) dialog.showModal();
+    manual.focus();
+    manual.select();
+  } finally {
+    retry.disabled = false;
+    if(button) {
+      button.disabled = false;
+      button.textContent = button.dataset.copyLabel;
+    }
+  }
+  if(!copied || source !== state) return;
+  if(dialog.open) dialog.close();
+  if(button) {
+    button.textContent = '✓ コピー完了';
+    button.copyTimer = setTimeout(() => { button.textContent = button.dataset.copyLabel; }, 1800);
+  }
+  if(onSuccess) onSuccess();
+}
+
 function toggleAbg(shouldSave = true) {
-  state.cardr.abg_type = $('#cardr_abg_type').value;
-  $('#abg_area').style.display = state.cardr.abg_type ? 'block' : 'none';
-  if(state.cardr.abg_type && !state.cardr.abg_data?.length) { migrateAbgData(); renderAbgPills(); }
-  if(shouldSave) updateState();
+  const record = state.cardr;
+  const select = $('#cardr_abg_type');
+  const next = select.value;
+  const previous = record.abg_type || '';
+  const apply = (fresh = false) => {
+    if(record !== state.cardr) return;
+    if(fresh) record.abg_data = [];
+    select.value = next;
+    record.abg_type = next;
+    $('#abg_area').style.display = next ? 'block' : 'none';
+    if(next) { migrateAbgData(); renderAbgPills(); }
+    if(shouldSave) updateState();
+  };
+  const hasResult = record.abg_data?.some(row => String(row.val ?? '').trim() !== '');
+  if(!shouldSave || !next || next === previous || !hasResult) { apply(); return; }
+  select.value = previous;
+  const dialog = $('#abgChangeDialog');
+  $('#abgChangeInfo').textContent = (previous ? previous + 'の測定値があります。' : '未実施にする前の測定値が残っています。')
+    + next + 'に切り替えます。別検体を選ぶと、以前の測定値はすべて消去されます。';
+  $('#abgKeep').onclick = () => { dialog.close(); apply(); };
+  $('#abgFresh').onclick = () => { dialog.close(); apply(true); };
+  $('#abgCancel').onclick = () => dialog.close();
+  dialog.onclose = () => { if(dialog.open) return; $('#abgKeep').onclick = $('#abgFresh').onclick = null; };
+  dialog.showModal();
 }
 function addAbgSet() {
   if(!state.cardr.abg_data) state.cardr.abg_data = [];
@@ -6359,8 +6776,8 @@ function updateDestinationDisplay() {
                  
 function updateState() {
   if(restoringRecord) return;
-  const emsTimeChanged = syncFirstVitalTimeFromContact('ems', '', $('#ems_contact')?.value || '');
-  const carTimeChanged = syncFirstVitalTimeFromContact('cardr', '', $('#cardr_contact')?.value || '');
+  const emsTimeChanged = syncFirstVitalTimeFromContact('ems', $('#ems_contact')?.value || '');
+  const carTimeChanged = syncFirstVitalTimeFromContact('cardr', $('#cardr_contact')?.value || '');
   if(emsTimeChanged) renderEmsVitals();
   if(carTimeChanged) renderCarDrVitals();
   renderSelectionReasonTemplateButtons();
@@ -8315,7 +8732,8 @@ function openVitalPlrDial(type, idx, side) {
 function getVitalContactTime(type) {
   const inputId = type === 'ems' ? 'ems_contact' : 'cardr_contact';
   const input = document.getElementById(inputId);
-  if(input?.value) return input.value;
+  if(!canUseTimelineTime(inputId)) return '';
+  if(input) return input.value;
   return type === 'ems' ? (state.ems?.contact || '') : (state.car?.cardr_contact || '');
 }
 
@@ -8323,48 +8741,40 @@ function updateVitalTime(type, idx, value) {
   const vital = state[type]?.vitals?.[idx];
   if(!vital) return;
   vital.time = value;
-  vital.timeSource = '';
+  vital.timeSource = 'manual';
   updateState();
 }
 
-function syncFirstVitalTimeFromContact(type, previousContact = '', contactOverride) {
+function syncFirstVitalTimeFromContact(type, contactOverride) {
+  if(type === 'ems' && !canUseTimelineTime('ems_contact')) return false;
   const firstVital = state[type]?.vitals?.[0];
   if(!firstVital) return false;
   const contactTime = contactOverride !== undefined ? contactOverride : getVitalContactTime(type);
-  const followsContact = !firstVital.time || firstVital.timeSource === 'contact' || (!!previousContact && firstVital.time === previousContact);
+  const followsContact = firstVital.timeSource === 'contact' || (!firstVital.time && firstVital.timeSource !== 'manual');
   if(!followsContact || firstVital.time === (contactTime || '')) return false;
   firstVital.time = contactTime || '';
   firstVital.timeSource = contactTime ? 'contact' : '';
   return true;
 }
 
-function recordCpaHandoff(idx) {
-  if(!state.cardr.cpaEvents || !state.cardr.cpaEvents[idx]) return;
-  if(!state.cardr.cpaEvents[idx].handoffTime) {
-    const now = new Date();
-    state.cardr.cpaEvents[idx].handoffTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
-  }
-  renderCpaEvents();
-  updateState();
-}
-
 function clearCpaHandoff(idx) {
   if(!state.cardr.cpaEvents || !state.cardr.cpaEvents[idx]) return;
   state.cardr.cpaEvents[idx].handoffTime = '';
   delete state.cardr.cpaEvents[idx].handoffDay;
+  delete cpaRecords()[idx].handoffTimeApprox;
   renderCpaEvents();
   updateState();
 }
 
 function cpaTimeText(time, day) {
   if(!time) return '';
-  const prefix = day === -1 ? '前日 ' : day === 1 ? '翌日 ' : '';
+  const prefix = day===null?'日付不詳 ':day===-1?'前日 ':day===1?'翌日 ':day<0?(-day)+'日前 ':day>0?day+'日後 ':'';
   return prefix + time;
 }
 
 function cpaTimeMinute(time, day = 0) {
   const minute = clockMinute(time);
-  if(minute === null || ![-1,0,1].includes(day)) return NaN;
+  if(minute === null || !cpaValidOffset(day)) return NaN;
   return day * 1440 + minute;
 }
 
@@ -8384,8 +8794,8 @@ function cpaObservation(cpa, aware) {
     case 'clock': {
       const pulse = cpa.situation === 'pulse';
       const time = pulse ? cpa.arrestTime : cpa.observationTime;
-      const day = pulse ? 0 : cpa.observationDay;
-      result.wording = cpaTimeText(time, day) || '時刻不詳';
+      const day = pulse ? cpa.arrestDay : cpa.observationDay;
+      result.wording = cpaStamp(cpa,pulse?'arrestTime':'observationTime') || '時刻不詳';
       result.minute = cpaTimeMinute(time, day);
       break;
     }
@@ -8416,13 +8826,21 @@ function cpaCircumstanceLines(cpa, aware) {
 
 function cpaNoFlowText(flow) {
   if(!Number.isFinite(flow.noFlow)) return '不詳';
-  return (flow.estimated ? '推定 約' : '') + flow.noFlow + '分';
+  return (flow.estimated ? '推定 約' : flow.approxNoFlow ? '約' : '') + flow.noFlow + '分';
 }
 
 function getCpaFlowTimes(cpa, isFirst, aware = '') {
   const warnings = [];
+  const interval=cpaAwareInterval(cpa,isFirst,aware);
+  let longDuration=false;
+  function checkedTime(value,label){
+    if(value>=1440 && cpa.reviewedDuration===cpaDurationKey(cpa,aware))return value;
+    if(value>=1440)longDuration=true;
+    if(value>=1440){warnings.push(label+'が24時間以上です。日付を確認してください。');return NaN}
+    return value;
+  }
   const cprLabel = isFirst ? '胸骨圧迫開始' : '胸骨圧迫再開';
-  const arrest = cpaTimeMinute(cpa.arrestTime);
+  const arrest = cpaTimeMinute(cpa.arrestTime,cpa.arrestDay);
   const cpr = cpaTimeMinute(cpa.cprStart, cpa.cprDay);
   const handoff = cpaTimeMinute(cpa.handoffTime, cpa.handoffDay);
   const isRosc = cpa.outcome === 'rosc';
@@ -8435,27 +8853,32 @@ function getCpaFlowTimes(cpa, isFirst, aware = '') {
   const knownArrest = Number.isFinite(arrest);
   const adoptedCollapse = cpa.situation === 'collapse' && cpa.adoptEstimate === true;
   const approximatePulse = cpa.situation === 'pulse' && ['relative','vague'].includes(cpa.observationMode);
-  const estimated = isFirst && !knownArrest && (adoptedCollapse || approximatePulse);
+  const estimated = isFirst && !cpa.arrestTime && !cpa.arrestTimeUnknown && !knownArrest && (adoptedCollapse || approximatePulse);
   const observation = estimated ? cpaObservation(cpa, aware) : null;
   const origin = estimated ? observation.minute : arrest;
-  let originText = isFirst && cpa.situation && !knownArrest ? '心停止発生時刻：不詳' : '';
+  let originText = isFirst && (cpa.situation || cpa.arrestTimeUnknown) && !cpa.arrestTime ? '心停止発生時刻：不詳' : '';
   if(estimated) {
     const basis = adoptedCollapse ? '意識消失を推定起点として採用' : '脈拍消失の情報';
-    const time = Number.isFinite(origin) ? '約' + cpaMinuteLabel(origin) : (observation.wording || '時刻不詳');
+    const time = Number.isFinite(origin) ? '約' + (cpa.eventDate ? cpaIso(cpa.eventDate,Math.floor(origin/1440)).replaceAll('-','/')+' '+cpaMinuteLabel(origin).slice(-5):cpaMinuteLabel(origin)) : (observation.wording || '時刻不詳');
     originText = '推定心停止時刻：' + time + '（' + basis + '）';
   }
   const call = isFirst ? cpaTimeMinute(aware, cpa.awareDay) : NaN;
+  if((cpa.arrestTime && cpa.arrestDay===null)||(cpa.cprStart && cpa.cprDay===null)||
+     (isRosc && cpa.roscTime && cpa.roscDay===null)||((isDeath||isHospital)&&cpa.endTime&&cpa.endDay===null))
+    warnings.push('日付不詳の時刻を含む区間は算定保留です。');
   const cprBeforeOrigin = cpr < origin;
   let referenceText = '';
   let referenceReason = '';
   const measuredPulse = knownArrest && cpa.situation === 'pulse' && cpa.observationMode === 'clock';
   if(isFirst && cpa.showReference === true && !measuredPulse) {
     if(!Number.isFinite(call) || !Number.isFinite(cpr)) referenceReason = '参考値の算定には消防覚知と初回圧迫の時刻が必要です。';
+    else if(interval.minutes===null) referenceReason='消防覚知と初回圧迫の日付を確認してください。';
+    else if(cpa.arrestTime && cpa.arrestDay===null)referenceReason='心停止の日付を確認してください。';
     else if(cpr < call) referenceReason = '初回圧迫が覚知より前のため、覚知を基準とした参考値は算定できません。';
     else if(origin > call) referenceReason = '心停止発生が覚知より後のため、覚知直前という仮定は使えません。';
     else if(!cprBeforeOrigin) {
-      referenceText = '参考：覚知直前の心停止と仮定すると最短' + (cpr - call) + '分。覚知 '
-        + cpaTimeText(aware, cpa.awareDay) + ' → 初回圧迫 ' + cpaTimeText(cpa.cprStart, cpa.cprDay);
+      referenceText = '参考：覚知直前の心停止と仮定すると最短' + cpaDurationText(cpr-call,cpa.cprStartApprox||cpa.awareApprox) + '。覚知 '
+        + cpaStamp(cpa,'aware','awareDay',aware) + ' → 初回圧迫 ' + cpaStamp(cpa,'cprStart');
     }
   }
   if(estimated && cprBeforeOrigin) warnings.push('推定心停止時刻が胸骨圧迫開始より後です。');
@@ -8474,44 +8897,49 @@ function getCpaFlowTimes(cpa, isFirst, aware = '') {
     }
     return cprBeforeArrest ? NaN : minute - cpr;
   }
-  const toEnd = fromCpr(end, endLabel);
+  const toEnd = checkedTime(fromCpr(end, endLabel),'Low Flow');
   let toHandoff = fromCpr(handoff, 'CPA継続引継ぎ');
   if((isRosc || isDeath) && handoff > end) {
     warnings.push('CPA継続引継ぎが' + endLabel + 'より後です。');
     toHandoff = NaN;
   }
   return {
-    noFlow: cprBeforeOrigin ? NaN : cpr - origin,
+    interval,
+    noFlow: cprBeforeOrigin ? NaN : checkedTime(cpr - origin,'No Flow'),
+    approxNoFlow: cpa.arrestTimeApprox || cpa.cprStartApprox,
+    approxEnd: cpa.cprStartApprox || (isRosc?cpa.roscTimeApprox:cpa.endTimeApprox),
+    approxHandoff: cpa.cprStartApprox || cpa.handoffTimeApprox,
     estimated, originText, referenceText, referenceReason,
     lowFlow: isRosc || isDeath ? toEnd : NaN,
-    prehospitalLowFlow: toHandoff,
+    prehospitalLowFlow: checkedTime(toHandoff,'引継ぎまでの時間'),
     hospitalLowFlow: isHospital ? toEnd : NaN,
-    warnings
+    longDuration,warnings
   };
 }
 
 function appendCpaOutcomeFlowLines(lines, cpa, isFirst, aware) {
   const flow = getCpaFlowTimes(cpa, isFirst, aware);
   const cprLabel = isFirst ? '胸骨圧迫開始' : '胸骨圧迫再開';
-  const start = cpaTimeText(cpa.cprStart, cpa.cprDay);
-  const handoff = cpaTimeText(cpa.handoffTime, cpa.handoffDay);
-  const end = cpaTimeText(cpa.endTime, cpa.endDay);
+  const start = cpaStamp(cpa,'cprStart','cprDay');
+  const handoff = cpaStamp(cpa,'handoffTime','handoffDay');
+  const end = cpaStamp(cpa,'endTime','endDay');
   if(handoff) lines.push(`CPA継続で引き継ぎ：${handoff}`);
-  if(cpa.outcome === 'rosc' && cpa.roscTime) lines.push(`心拍再開(ROSC)：${cpaTimeText(cpa.roscTime, cpa.roscDay)}`);
-  if(cpa.outcome === 'hospital') lines.push('転帰：CPR継続のまま病着' + (end ? `（${end}）` : ''));
-  if(cpa.outcome === 'death' && end) lines.push(`転帰：蘇生終了（${end}）`);
+  if(cpa.outcome === 'rosc') lines.push(`心拍再開(ROSC)：${cpaStamp(cpa,'roscTime','roscDay')||(cpa.roscTimeUnknown?'時刻不詳':'時刻未入力')}`);
+  if(cpa.outcome === 'hospital') lines.push('転帰：CPR継続のまま病着' + (end ? `（${end}）` : cpa.endTimeUnknown?'（時刻不詳）':''));
+  if(cpa.outcome === 'death') lines.push(`転帰：蘇生終了（${end||(cpa.endTimeUnknown?'時刻不詳':'時刻未入力')}）`);
   if(flow.originText) lines.push(flow.originText);
   if(lines.length || cpa.outcome || cpa.memo) {
     const reference = flow.referenceText ? '（' + flow.referenceText + '）' : '';
     lines.push('No Flow Time：' + cpaNoFlowText(flow) + reference);
   }
+  if(isFirst && flow.interval.text)lines.push('消防覚知 → 初回胸骨圧迫：'+flow.interval.text);
   if(Number.isFinite(flow.prehospitalLowFlow)) {
-    lines.push(`プレホスLow Flow Time（暫定）：${flow.prehospitalLowFlow}分（${cprLabel} ${start}→CPA継続引継ぎ ${handoff}）`);
+    lines.push(`プレホスLow Flow Time（暫定）：${cpaDurationText(flow.prehospitalLowFlow,flow.approxHandoff)}（${cprLabel} ${start}→CPA継続引継ぎ ${handoff}）`);
   }
   if(Number.isFinite(flow.hospitalLowFlow)) {
-    lines.push(`病着時点のLow Flow Time（暫定）：${flow.hospitalLowFlow}分（${cprLabel} ${start}→CPR継続で病着 ${end}）`);
+    lines.push(`病着時点のLow Flow Time（暫定）：${cpaDurationText(flow.hospitalLowFlow,flow.approxEnd)}（${cprLabel} ${start}→CPR継続で病着 ${end}）`);
   }
-  if(Number.isFinite(flow.lowFlow)) lines.push(`Low Flow Time：${flow.lowFlow}分`);
+  if(Number.isFinite(flow.lowFlow)) lines.push(`Low Flow Time：${cpaDurationText(flow.lowFlow,flow.approxEnd)}`);
   for(const warning of flow.warnings) lines.push('CPA時刻要確認：' + warning);
 }
 
@@ -9238,13 +9666,7 @@ function init() {
       updateState();
 
       if (clinicalRenderFailed) return;
-      navigator.clipboard.writeText($('#outText')?.textContent || '').then(() => {
-        const btn = $('#copyOut');
-        if (btn) {
-          btn.textContent = '✓ コピー完了';
-          setTimeout(() => { if (btn) btn.textContent = '📋 コピー'; }, 2000);
-        }
-      });
+      copyClinicalText($('#outText')?.textContent || '', copyOutEl);
     };
   }
   const copyRefEl = $('#copyReferral');
@@ -9254,10 +9676,7 @@ function init() {
       if (!checkReferralBeforeTransfer()) return;
       const t = $('#referralText')?.value || '';
 
-      navigator.clipboard.writeText(t).then(() => {
-        copyRefEl.textContent = '✓ コピー完了';
-        setTimeout(() => { copyRefEl.textContent = '📋 コピー'; }, 2000);
-      });
+      copyClinicalText(t, copyRefEl);
     };
   }
   
